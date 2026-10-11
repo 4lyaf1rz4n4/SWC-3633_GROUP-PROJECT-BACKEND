@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Ticketing — Login</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <h1>🎟️ AEvent — Event Ticketing</h1>
+    </header>
+
+    <div class="container">
+        <div class="form-container">
+            <h2 style="text-align:center; margin-bottom: 1.5rem;">Welcome</h2>
+            <p style="text-align:center; color:#7f8c8d; margin-bottom:1.5rem;">
+                Select your role to continue
+            </p>
+
+            <div class="form-group">
+                <label>Your Name</label>
+                <input type="text" id="userName" placeholder="e.g., Ajlaa" />
+            </div>
+
+            <div class="form-group">
+                <label>Select Role</label>
+                <select id="roleSelect">
+                    <option value="">-- Choose a role --</option>
+                    <option value="customer">Customer — Browse events, book tickets</option>
+                    <option value="organiser">Organiser — Create events, manage tickets</option>
+                    <option value="admin">Administrator — View all records</option>
+                </select>
+            </div>
+
+            <button class="btn" style="width:100%; margin-top: 1rem;" onclick="login()">
+                Continue →
+            </button>
+
+            <p style="text-align:center; margin-top:1.5rem; font-size:0.8rem; color:#95a5a6;">
+                Note: Simplified role selector. Full JWT authentication is handled by the shared backend.
+            </p>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        function login() {
+            const name = document.getElementById('userName').value.trim();
+            const role = document.getElementById('roleSelect').value;
+
+            if (!role) { alert('Please select a role'); return; }
+            if (!name) { alert('Please enter your name'); return; }
+
+            setRole(role, name);
+
+            if (role === 'customer') window.location.href = 'customer.html';
+            else if (role === 'organiser') window.location.href = 'organiser.html';
+            else if (role === 'admin') window.location.href = 'admin.html';
+        }
+
+        // Auto-redirect if already logged in
+        const existingRole = getRole();
+        if (existingRole) {
+            if (existingRole === 'customer') window.location.href = 'customer.html';
+            else if (existingRole === 'organiser') window.location.href = 'organiser.html';
+            else if (existingRole === 'admin') window.location.href = 'admin.html';
+        }
+    </script>
+</body>
+</html>

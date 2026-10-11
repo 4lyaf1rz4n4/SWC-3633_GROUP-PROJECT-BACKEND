@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <h1>🎟️ AEvent — Administrator</h1>
+        <nav>
+            <span style="color:#fff;">👤 <span id="userName">Admin</span></span>
+            <button onclick="logout()">Logout</button>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div id="alertBox"></div>
+
+        <!-- Tab buttons -->
+        <div class="search-bar" style="padding: 0.5rem;">
+            <button class="btn btn-small" id="tab-events" onclick="showTab('events')">📋 All Events</button>
+            <button class="btn btn-small btn-secondary" id="tab-users" onclick="showTab('users')">👥 Users</button>
+            <button class="btn btn-small btn-secondary" id="tab-venues" onclick="showTab('venues')">🏛️ Venues</button>
+            <button class="btn btn-small btn-secondary" id="tab-bookings" onclick="showTab('bookings')">🎫 Bookings</button>
+        </div>
+
+        <!-- Events Tab -->
+        <div id="panel-events">
+            <h2 style="margin-bottom:1rem;">All Events (Read-only)</h2>
+            <div class="search-bar">
+                <input type="text" id="eventSearch" placeholder="Search events..." />
+                <select id="eventStatusFilter">
+                    <option value="">All Statuses</option>
+                    <option value="published">Published</option>
+                    <option value="draft">Draft</option>
+                    <option value="cancelled">Cancelled</option>
+                    <option value="completed">Completed</option>
+                </select>
+                <button class="btn" onclick="loadEvents()">Refresh</button>
+            </div>
+            <div id="eventsPanel">
+                <p class="loading">Loading events...</p>
+            </div>
+        </div>
+
+        <!-- Users Tab -->
+        <div id="panel-users" style="display:none;">
+            <h2 style="margin-bottom:1rem;">User Management</h2>
+            <div id="usersPanel">
+                <p class="loading">Loading users...</p>
+            </div>
+        </div>
+
+        <!-- Venues Tab -->
+        <div id="panel-venues" style="display:none;">
+            <h2 style="margin-bottom:1rem;">Venue Management</h2>
+            <div id="venuesPanel">
+                <p class="loading">Loading venues...</p>
+            </div>
+        </div>
+
+        <!-- Bookings Tab -->
+        <div id="panel-bookings" style="display:none;">
+            <h2 style="margin-bottom:1rem;">Bookings (Read-only)</h2>
+            <div id="bookingsPanel">
+                <div class="empty">
+                    Bookings endpoint (/api/bookings) is handled by Member 4.<br>
+                    This tab will display bookings once their API is available.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        if (!requireRole('admin')) { /* redirect */ }
+
+        document.getElementById('userName').textContent = getUserName();
+
+        function showTab(name) {
+            ['events', 'users', 'venues', 'bookings'].forEach(t => {
+                document.getElementById(`panel-${t}`).style.display = (t === name) ? 'block' : 'none';
+                document.getElementById(`tab-${t}`).className = 'btn btn-small' + (t === name ? '' : ' btn-secondary');
+            });
+
+            if (name === 'events') loadEvents();
+            if (name === 'users') loadUsers();
+            if (name === 'venues') loadVenues();
+        }
+
+        // ---- EVENTS (from /api/events) ----
+        async function loadEvents() {
+            const panel = document.getElementById('eventsPanel');
+            panel.innerHTML = '<p class="loading">Loading...</p>';
+
+            const search = document.getElementById('eventSearch').value.trim();
+            const status = document.getElementById('eventStatusFilter').value;
+
+            const params = new URLSearchParams();
+            if (search) params.append('search', search);
+            if (status) params.append('status', status);
+
+            try {
+                const result = await apiCall(`/events?${params.toString()}`);
+                renderEvents(result.data);
+            } catch (err) {
+                panel.innerHTML = `<div class="alert alert-error">Error: ${escapeHtml(err.message)}</div>`;
+            }
+        }
+
+        function renderEvents(events) {
+            const panel = document.getElementById('eventsPanel');
+            if (!events || events.length === 0) {
+                panel.innerHTML = '<div class="empty">No events found.</div>';
+                return;
+            }
+
+            panel.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Category</th>
+                            <th>Venue</th>
+                            <th>Organiser</th>
+                            <th>Date</th>
+                            <th>Price</th>
+                            <th>Available</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${events.map(e => `
+                            <tr>
+                                <td>${e.id}</td>
+                                <td>${escapeHtml(e.event_name)}</td>
+                                <td>${escapeHtml(e.category || '—')}</td>
+                                <td>${escapeHtml(e.venue?.venue_name || '—')}</td>
+                                <td>${escapeHtml(e.organiser?.name || '—')}</td>
+                                <td>${formatDate(e.event_date)}</td>
+                                <td>RM ${e.ticket_price}</td>
+                                <td>${e.available_tickets}/${e.total_tickets}</td>
+                                <td>${statusBadge(e.status)}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        // ---- USERS (placeholder — Member 1's scope) ----
+        async function loadUsers() {
+            const panel = document.getElementById('usersPanel');
+            panel.innerHTML = `
+                <div class="empty">
+                    <strong>Users API is Member 1's scope.</strong><br><br>
+                    Once Member 1 builds <code>/api/users</code>, this panel will display users.
+                </div>
+            `;
+        }
+
+        // ---- VENUES (placeholder — Member 3's scope) ----
+        async function loadVenues() {
+            const panel = document.getElementById('venuesPanel');
+            panel.innerHTML = `
+                <div class="empty">
+                    <strong>Venues API is Member 3's scope.</strong><br><br>
+                    Once Member 3 builds <code>/api/venues</code>, this panel will display venues.
+                </div>
+            `;
+        }
+
+        // Initialize
+        showTab('events');
+    </script>
+</body>
+</html>

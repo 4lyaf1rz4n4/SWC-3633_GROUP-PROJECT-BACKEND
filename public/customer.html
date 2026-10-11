@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer — Browse Events</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <h1>🎟️ AEvent — Customer</h1>
+        <nav>
+            <span style="color:#fff;">👤 <span id="userName">Customer</span></span>
+            <button onclick="logout()">Logout</button>
+        </nav>
+    </header>
+
+    <div class="container">
+        <h2 style="margin-bottom: 1rem;">Browse Events</h2>
+
+        <div id="alertBox"></div>
+
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="Search events..." />
+            <select id="categoryFilter">
+                <option value="">All Categories</option>
+                <option value="Conference">Conference</option>
+                <option value="Concert">Concert</option>
+                <option value="Workshop">Workshop</option>
+                <option value="Exhibition">Exhibition</option>
+                <option value="Festival">Festival</option>
+            </select>
+            <select id="sortSelect">
+                <option value="event_date|asc">Date (earliest first)</option>
+                <option value="event_date|desc">Date (latest first)</option>
+                <option value="event_name|asc">Name (A–Z)</option>
+                <option value="event_name|desc">Name (Z–A)</option>
+                <option value="ticket_price|asc">Price (low → high)</option>
+                <option value="ticket_price|desc">Price (high → low)</option>
+            </select>
+            <button class="btn" onclick="loadEvents()">Search</button>
+        </div>
+
+        <div id="eventsList">
+            <p class="loading">Loading events...</p>
+        </div>
+    </div>
+
+    <!-- Booking Modal -->
+    <div id="bookingModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:1000;">
+        <div class="form-container" style="margin-top: 5rem; max-width: 450px;">
+            <h3 style="margin-bottom:1rem;">Book Ticket</h3>
+            <div id="bookingDetails"></div>
+            <div class="form-group">
+                <label>Quantity</label>
+                <input type="number" id="bookingQty" min="1" value="1" onchange="updateTotal()" />
+            </div>
+            <p id="totalPrice" style="font-weight:600; color:#3498db; margin: 0.5rem 0;"></p>
+            <div style="display:flex; gap:0.5rem; margin-top:1rem;">
+                <button class="btn btn-success" onclick="confirmBooking()">Confirm Booking</button>
+                <button class="btn btn-secondary" onclick="closeBooking()">Cancel</button>
+            </div>
+            <div id="bookingAlert" style="margin-top:1rem;"></div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        if (!requireRole('customer')) { /* redirect handled */ }
+
+        document.getElementById('userName').textContent = getUserName();
+
+        let currentEvent = null;
+
+        async function loadEvents() {
+            const list = document.getElementById('eventsList');
+            list.innerHTML = '<p class="loading">Loading events...</p>';
+
+            const search = document.getElementById('searchInput').value.trim();
+            const category = document.getElementById('categoryFilter').value;
+            const [sort, order] = document.getElementById('sortSelect').value.split('|');
+
+            const params = new URLSearchParams();
+            if (search) params.append('search', search);
+            if (category) params.append('category', category);
+            params.append('sort', sort);
+            params.append('order', order);
+            params.append('status', 'published');
+
+            try {
+                const result = await apiCall(`/events?${params.toString()}`);
+                renderEvents(result.data);
+            } catch (err) {
+                list.innerHTML = `<div class="alert alert-error">Failed to load events: ${escapeHtml(err.message)}</div>`;
+            }
+        }
+
+        function renderEvents(events) {
+            const list = document.getElementById('eventsList');
+            if (!events || events.length === 0) {
+                list.innerHTML = '<div class="empty">No events found. Try a different search.</div>';
+                return;
+            }
+
+            list.innerHTML = `
+                <div class="card-grid">
+                    ${events.map(e => `
+                        <div class="card">
+                            <h3>${escapeHtml(e.event_name)}</h3>
+                            <p>${escapeHtml(e.description || '')}</p>
+                            <p><strong>📁</strong> ${escapeHtml(e.category || 'Uncategorized')}</p>
+                            <p><strong>📍</strong> ${escapeHtml(e.venue?.venue_name || 'TBA')}</p>
+                            <p><strong>📅</strong> ${formatDate(e.event_date, e.start_time)}</p>
+                            <p><strong>🎫</strong> RM ${e.ticket_price} — ${e.available_tickets} tickets left</p>
+                            <div class="meta">
+                                ${statusBadge(e.status)}
+                                <button class="btn btn-small"
+                                    onclick='bookEvent(${e.id})'
+                                    style="float:right;"
+                                    ${e.available_tickets <= 0 ? 'disabled' : ''}>
+                                    ${e.available_tickets <= 0 ? 'Sold Out' : 'Book Ticket'}
+                                </button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function bookEvent(eventId) {
+            const event = window._events?.find(x => x.id === eventId);
+            if (!event) return;
+
+            currentEvent = event;
+
+            document.getElementById('bookingDetails').innerHTML = `
+                <p style="margin-bottom:0.75rem;">
+                    <strong>${escapeHtml(event.event_name)}</strong><br>
+                    <span style="color:#7f8c8d; font-size:0.85rem;">
+                        ${formatDate(event.event_date, event.start_time)}
+                        ${event.venue ? '— ' + escapeHtml(event.venue.venue_name) : ''}
+                    </span><br>
+                    <span style="color:#3498db;">RM ${event.ticket_price} per ticket</span>
+                </p>
+            `;
+
+            document.getElementById('bookingQty').value = 1;
+            updateTotal();
+            document.getElementById('bookingModal').style.display = 'block';
+            document.getElementById('bookingAlert').innerHTML = '';
+        }
+
+        function updateTotal() {
+            if (!currentEvent) return;
+            const qty = parseInt(document.getElementById('bookingQty').value) || 1;
+            const total = (qty * parseFloat(currentEvent.ticket_price)).toFixed(2);
+            document.getElementById('totalPrice').textContent = `Total: RM ${total}`;
+        }
+
+        function closeBooking() {
+            document.getElementById('bookingModal').style.display = 'none';
+            document.getElementById('bookingAlert').innerHTML = '';
+        }
+
+        function confirmBooking() {
+            const qty = parseInt(document.getElementById('bookingQty').value);
+            if (!qty || qty < 1) {
+                document.getElementById('bookingAlert').innerHTML =
+                    '<div class="alert alert-error">Please enter a valid quantity</div>';
+                return;
+            }
+            if (qty > currentEvent.available_tickets) {
+                document.getElementById('bookingAlert').innerHTML =
+                    `<div class="alert alert-error">Only ${currentEvent.available_tickets} tickets available</div>`;
+                return;
+            }
+
+            // Simulated booking — in the full system, this would POST /api/bookings (Member 4's module)
+            const total = (qty * parseFloat(currentEvent.ticket_price)).toFixed(2);
+            document.getElementById('bookingAlert').innerHTML =
+                `<div class="alert alert-success">
+                    ✅ Booking confirmed!<br>
+                    ${qty} × ${escapeHtml(currentEvent.event_name)}<br>
+                    Total: RM ${total}<br>
+                    <small>Reference: BK-${Date.now()}</small>
+                </div>`;
+
+            setTimeout(() => {
+                closeBooking();
+                showAlert('alertBox', `Booking confirmed for "${currentEvent.event_name}"`, 'success');
+            }, 2500);
+        }
+
+        // Patch loadEvents to store events globally for bookEvent to access
+        const _origRender = renderEvents;
+        renderEvents = function(events) {
+            window._events = events;
+            _origRender(events);
+        };
+
+        loadEvents();
+    </script>
+</body>
+</html>
