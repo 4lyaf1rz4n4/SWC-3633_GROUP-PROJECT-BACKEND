@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manage Venues — EventTix Organiser</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet" />
+  <link href="../css/style.css" rel="stylesheet" />
+</head>
+<body class="bg-light">
+
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container-fluid px-4">
+      <a class="navbar-brand fw-bold" href="dashboard.html">
+        🎟️ EventTix <span class="badge bg-warning text-dark ms-2">ORGANISER</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="dashboard.html"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="create-event.html"><i class="bi bi-plus-circle"></i> Create Event</a></li>
+          <li class="nav-item"><a class="nav-link active" href="venues.html"><i class="bi bi-building"></i> Venues</a></li>
+          <li class="nav-item"><a class="nav-link" href="manage-bookings.html"><i class="bi bi-ticket-perforated"></i> Bookings</a></li>
+          <li class="nav-item"><a class="nav-link" href="../events.html"><i class="bi bi-calendar-event"></i> Events</a></li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+              <i class="bi bi-person-circle"></i> <span id="organiserName">Organiser</span>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="#" onclick="logout(); return false;">
+                <i class="bi bi-box-arrow-right"></i> Logout
+              </a></li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <div class="container-fluid px-4 py-4">
+
+    <!-- Heading -->
+    <div class="row align-items-center mb-4">
+      <div class="col-12 col-md-6">
+        <h2 class="mb-1">
+          <i class="bi bi-building" style="color: #d88a9b;"></i> Manage Venues
+        </h2>
+        <p class="text-muted mb-0">Add and manage venues for your events</p>
+      </div>
+      <div class="col-12 col-md-6 mt-3 mt-md-0 text-md-end">
+        <button class="btn btn-primary" onclick="openAddModal()">
+          <i class="bi bi-plus-circle"></i> Add New Venue
+        </button>
+      </div>
+    </div>
+
+    <!-- Alert -->
+    <div id="alertBox" class="alert d-none" role="alert"></div>
+
+    <!-- Info alert -->
+    <div class="alert alert-info small">
+      <i class="bi bi-info-circle"></i> 
+    </div>
+
+    <!-- Search -->
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <div class="input-group">
+          <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+          <input type="text" class="form-control" id="searchInput" placeholder="Search by name, location..." />
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div id="loading" class="text-center py-5">
+      <div class="spinner-border" style="color: #d88a9b; width: 3rem; height: 3rem;"></div>
+      <p class="mt-3 text-muted">Loading venues...</p>
+    </div>
+
+    <!-- Venues Grid -->
+    <div id="venuesGrid" class="row g-3 d-none"></div>
+
+    <!-- Empty -->
+    <div id="emptyState" class="card shadow-sm d-none">
+      <div class="card-body text-center py-5">
+        <i class="bi bi-building-x" style="font-size: 3rem; color: #d88a9b;"></i>
+        <h5 class="mt-3">No venues found</h5>
+        <p class="text-muted">Try a different search or add a new venue</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ADD/EDIT MODAL -->
+  <div class="modal fade" id="venueModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalTitle">Add New Venue</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+
+          <div id="modalAlert" class="alert d-none"></div>
+
+          <form id="venueForm">
+            <input type="hidden" id="venueId" />
+
+            <div class="mb-3">
+              <label class="form-label">Venue Name</label>
+              <input type="text" class="form-control" id="venueName" required placeholder="e.g. KLCC Hall A" />
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Address</label>
+              <input type="text" class="form-control" id="venueAddress" required placeholder="e.g. Jalan Ampang, Kuala Lumpur" />
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label">City</label>
+                <input type="text" class="form-control" id="venueCity" required placeholder="e.g. Kuala Lumpur" />
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Capacity</label>
+                <input type="number" class="form-control" id="venueCapacity" required min="1" placeholder="e.g. 500" />
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Facilities (optional)</label>
+              <input type="text" class="form-control" id="venueFacilities" placeholder="e.g. Parking, WiFi, AC" />
+            </div>
+
+          </form>
+
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-primary" id="saveVenueBtn" onclick="saveVenue()">
+            <i class="bi bi-check-circle"></i> Save Venue
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    // AUTH CHECK
+    const token = localStorage.getItem('token');
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+    if (!token || user.role !== 'organiser') {
+      window.location.href = '../index.html';
+    }
+
+    document.getElementById('organiserName').textContent = user.name || 'Organiser';
+
+    function logout() {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      window.location.href = '../index.html';
+    }
+
+    // MOCK DATA
+    let MOCK_VENUES = [
+      { id: 1, name: 'KLCC Hall A', address: 'Jalan Ampang', city: 'Kuala Lumpur', capacity: 500, facilities: 'Parking, WiFi, AC' },
+      { id: 2, name: 'Stadium Merdeka', address: 'Jalan Stadium', city: 'Kuala Lumpur', capacity: 5000, facilities: 'Parking, Food Court' },
+      { id: 3, name: 'Cyberjaya Convention Centre', address: 'Persiaran Multimedia', city: 'Cyberjaya', capacity: 1000, facilities: 'WiFi, AV System, Parking' },
+      { id: 4, name: 'The Ritz Ballroom', address: 'Jalan Sultan Ahmad Shah', city: 'Penang', capacity: 200, facilities: 'AC, Stage, Catering' },
+      { id: 5, name: 'National Art Gallery', address: 'Jalan Temerloh', city: 'Kuala Lumpur', capacity: 300, facilities: 'AC, Guided Tours' },
+      { id: 6, name: 'Putrajaya Lakefront', address: 'Presint 1', city: 'Putrajaya', capacity: 2000, facilities: 'Open Air, Parking' }
+    ];
+
+    let filteredVenues = [];
+    let currentSearch = '';
+    let nextId = 7;
+
+    const venueModal = new bootstrap.Modal(document.getElementById('venueModal'));
+
+    async function loadVenues() {
+      const loading = document.getElementById('loading');
+      try {
+        await new Promise(resolve => setTimeout(resolve, 400));
+        applySearch();
+        loading.classList.add('d-none');
+      } catch (err) {
+        showAlert('❌ ' + err.message, 'danger');
+        loading.classList.add('d-none');
+      }
+    }
+
+    function applySearch() {
+      filteredVenues = MOCK_VENUES.filter(v =>
+        currentSearch === '' ||
+        v.name.toLowerCase().includes(currentSearch) ||
+        v.city.toLowerCase().includes(currentSearch) ||
+        v.address.toLowerCase().includes(currentSearch)
+      );
+      renderVenues();
+    }
+
+    function renderVenues() {
+      const grid = document.getElementById('venuesGrid');
+      const empty = document.getElementById('emptyState');
+
+      if (filteredVenues.length === 0) {
+        grid.classList.add('d-none');
+        empty.classList.remove('d-none');
+        return;
+      }
+
+      grid.classList.remove('d-none');
+      empty.classList.add('d-none');
+
+      grid.innerHTML = filteredVenues.map(v => `
+        <div class="col-12 col-md-6 col-lg-4">
+          <div class="card shadow-sm h-100">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <h5 class="card-title mb-0">${v.name}</h5>
+                <span class="badge bg-info text-dark">${v.city}</span>
+              </div>
+              <p class="text-muted small mb-2">
+                <i class="bi bi-geo-alt"></i> ${v.address}
+              </p>
+              <p class="text-muted small mb-3">
+                <i class="bi bi-people"></i> Capacity: <strong>${v.capacity.toLocaleString()}</strong> people
+              </p>
+              ${v.facilities ? `
+                <p class="text-muted small mb-3">
+                  <i class="bi bi-check-circle"></i> ${v.facilities}
+                </p>
+              ` : ''}
+            </div>
+            <div class="card-footer bg-white border-0">
+              <button class="btn btn-outline-primary btn-sm w-100" onclick="openEditModal(${v.id})">
+                <i class="bi bi-pencil"></i> Edit Venue
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      currentSearch = e.target.value.toLowerCase().trim();
+      applySearch();
+    });
+
+    function openAddModal() {
+      document.getElementById('modalTitle').textContent = 'Add New Venue';
+      document.getElementById('venueForm').reset();
+      document.getElementById('venueId').value = '';
+      document.getElementById('modalAlert').classList.add('d-none');
+      venueModal.show();
+    }
+
+    function openEditModal(id) {
+      const v = MOCK_VENUES.find(x => x.id === id);
+      if (!v) return;
+
+      document.getElementById('modalTitle').textContent = 'Edit Venue';
+      document.getElementById('venueId').value = v.id;
+      document.getElementById('venueName').value = v.name;
+      document.getElementById('venueAddress').value = v.address;
+      document.getElementById('venueCity').value = v.city;
+      document.getElementById('venueCapacity').value = v.capacity;
+      document.getElementById('venueFacilities').value = v.facilities || '';
+      document.getElementById('modalAlert').classList.add('d-none');
+      venueModal.show();
+    }
+
+    async function saveVenue() {
+      const modalAlert = document.getElementById('modalAlert');
+      modalAlert.classList.add('d-none');
+
+      const id = document.getElementById('venueId').value;
+      const name = document.getElementById('venueName').value.trim();
+      const address = document.getElementById('venueAddress').value.trim();
+      const city = document.getElementById('venueCity').value.trim();
+      const capacity = parseInt(document.getElementById('venueCapacity').value);
+      const facilities = document.getElementById('venueFacilities').value.trim();
+
+      if (!name || !address || !city || !capacity) {
+        return showModalAlert('❌ All fields are required', 'danger');
+      }
+      if (capacity < 1) {
+        return showModalAlert('❌ Capacity must be at least 1', 'danger');
+      }
+
+      const btn = document.getElementById('saveVenueBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Saving...';
+
+      try {
+        await new Promise(resolve => setTimeout(resolve, 600));
+
+        if (id) {
+          const idx = MOCK_VENUES.findIndex(v => v.id == id);
+          MOCK_VENUES[idx] = { ...MOCK_VENUES[idx], name, address, city, capacity, facilities };
+          showAlert('✅ Venue updated successfully', 'success');
+        } else {
+          MOCK_VENUES.push({ id: nextId++, name, address, city, capacity, facilities });
+          showAlert('✅ Venue added successfully', 'success');
+        }
+
+        venueModal.hide();
+        applySearch();
+
+      } catch (err) {
+        showModalAlert('❌ ' + err.message, 'danger');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-check-circle"></i> Save Venue';
+      }
+    }
+
+    function showAlert(message, type) {
+      const box = document.getElementById('alertBox');
+      box.className = `alert alert-${type}`;
+      box.textContent = message;
+      box.classList.remove('d-none');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setTimeout(() => box.classList.add('d-none'), 4000);
+    }
+
+    function showModalAlert(message, type) {
+      const box = document.getElementById('modalAlert');
+      box.className = `alert alert-${type}`;
+      box.textContent = message;
+      box.classList.remove('d-none');
+    }
+
+    loadVenues();
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — EventTix</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet" />
+  <link href="css/style.css" rel="stylesheet" />
+</head>
+<body class="bg-light">
+
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">🎟️ EventTix</a>
+      <div class="navbar-nav ms-auto">
+        <a class="nav-link active" href="login.html">Login</a>
+        <a class="nav-link" href="register.html">Register</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- LOGIN FORM -->
+  <div class="container d-flex justify-content-center align-items-center" style="min-height: 80vh;">
+
+    <div class="card shadow" style="width: 100%; max-width: 420px;">
+      <div class="card-body p-4">
+
+        <!-- Title -->
+        <div class="text-center mb-4">
+          <i class="bi bi-person-circle" style="font-size: 3rem; color: #d88a9b;"></i>
+          <h3 class="mt-2 mb-0">Welcome Back</h3>
+          <p class="text-muted small">Sign in to your account</p>
+        </div>
+
+        <!-- Alert -->
+        <div id="alertBox" class="alert d-none" role="alert"></div>
+
+        <!-- Form -->
+        <form id="loginForm">
+
+          <div class="mb-3">
+            <label for="email" class="form-label">Email</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+              <input type="email" class="form-control" id="email" placeholder="you@example.com" required />
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="password" class="form-label">Password</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-lock"></i></span>
+              <input type="password" class="form-control" id="password" placeholder="Enter password" required minlength="6" />
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100 py-2" id="submitBtn">
+            <i class="bi bi-box-arrow-in-right"></i> Sign In
+          </button>
+        </form>
+
+        <p class="text-center mt-4 mb-0 text-muted">
+          Don't have an account?
+          <a href="register.html" class="text-decoration-none fw-bold">Register here</a>
+        </p>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    const loginForm = document.getElementById('loginForm');
+    const alertBox = document.getElementById('alertBox');
+    const submitBtn = document.getElementById('submitBtn');
+
+    function showAlert(message, type = 'danger') {
+      alertBox.className = `alert alert-${type}`;
+      alertBox.textContent = message;
+      alertBox.classList.remove('d-none');
+    }
+
+    function hideAlert() {
+      alertBox.classList.add('d-none');
+    }
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideAlert();
+
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Signing in...';
+
+      try {
+        await new Promise(resolve => setTimeout(resolve, 800));
+
+        const MOCK_USERS = {
+          'test@example.com': {
+            password: 'password123',
+            user: { id: 1, name: 'Test Customer', email: 'test@example.com', role: 'customer' }
+          },
+          'admin@example.com': {
+            password: 'admin123',
+            user: { id: 2, name: 'Admin User', email: 'admin@example.com', role: 'admin' }
+          },
+          'organiser@example.com': {
+            password: 'organiser123',
+            user: { id: 3, name: 'Organiser User', email: 'organiser@example.com', role: 'organiser' }
+          }
+        };
+
+        const account = MOCK_USERS[email];
+
+        if (account && account.password === password) {
+          localStorage.setItem('token', 'fake-jwt-token-' + Date.now());
+          localStorage.setItem('user', JSON.stringify(account.user));
+
+          showAlert(`✅ Welcome, ${account.user.name}! Redirecting...`, 'success');
+
+          setTimeout(() => {
+            if (account.user.role === 'admin') {
+              window.location.href = 'admin/dashboard.html';
+            } else if (account.user.role === 'organiser') {
+              window.location.href = 'organiser/dashboard.html';
+            } else {
+              window.location.href = 'events.html';
+            }
+          }, 1000);
+        } else {
+          throw new Error('Invalid email or password. Try: test@example.com / password123');
+        }
+      } catch (err) {
+        showAlert('❌ ' + err.message, 'danger');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="bi bi-box-arrow-in-right"></i> Sign In';
+      }
+    });
+  </script>
+
+</body>
+</html>

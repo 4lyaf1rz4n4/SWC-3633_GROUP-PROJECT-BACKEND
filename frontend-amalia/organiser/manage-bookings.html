@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manage Bookings — EventTix Organiser</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet" />
+  <link href="../css/style.css" rel="stylesheet" />
+</head>
+<body class="bg-light">
+
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container-fluid px-4">
+      <a class="navbar-brand fw-bold" href="dashboard.html">
+        🎟️ EventTix <span class="badge bg-warning text-dark ms-2">ORGANISER</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="dashboard.html"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="create-event.html"><i class="bi bi-plus-circle"></i> Create Event</a></li>
+          <li class="nav-item"><a class="nav-link active" href="manage-bookings.html"><i class="bi bi-ticket-perforated"></i> Bookings</a></li>
+          <li class="nav-item"><a class="nav-link" href="../events.html"><i class="bi bi-calendar-event"></i> Events</a></li>
+         <li class="nav-item">
+  <a class="nav-link" href="create-event.html">
+    <i class="bi bi-plus-circle"></i> Create Event
+  </a>
+</li>
+<li class="nav-item">
+  <a class="nav-link" href="venues.html">
+    <i class="bi bi-building"></i> Venues
+  </a>
+</li>
+<li class="nav-item">
+  <a class="nav-link" href="manage-bookings.html">
+    <i class="bi bi-ticket-perforated"></i> Bookings
+  </a>
+</li>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="#" onclick="logout(); return false;">
+                <i class="bi bi-box-arrow-right"></i> Logout
+              </a></li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <div class="container-fluid px-4 py-4">
+
+    <!-- Heading -->
+    <div class="row align-items-center mb-4">
+      <div class="col-12 col-md-6">
+        <h2 class="mb-1">
+          <i class="bi bi-ticket-perforated" style="color: #d88a9b;"></i> Manage Bookings
+        </h2>
+        <p class="text-muted mb-0">View and manage all bookings for your events</p>
+      </div>
+      <div class="col-12 col-md-6 mt-3 mt-md-0 text-md-end">
+        <span class="badge bg-primary fs-6" id="totalBadge">0 bookings</span>
+      </div>
+    </div>
+
+    <!-- Alert -->
+    <div id="alertBox" class="alert d-none" role="alert"></div>
+
+    <!-- Filters -->
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <div class="row g-3">
+
+          <!-- Search -->
+          <div class="col-12 col-md-5">
+            <div class="input-group">
+              <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+              <input type="text" class="form-control" id="searchInput" placeholder="Search by customer, email, or event..." />
+            </div>
+          </div>
+
+          <!-- Event filter -->
+          <div class="col-12 col-md-4">
+            <select class="form-select" id="eventFilter">
+              <option value="">All Events</option>
+              <option value="1">Tech Conference 2026</option>
+              <option value="2">Startup Pitch Day</option>
+              <option value="3">AI Workshop Series</option>
+            </select>
+          </div>
+
+          <!-- Status filter -->
+          <div class="col-12 col-md-3">
+            <select class="form-select" id="statusFilter">
+              <option value="">All Status</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="pending">Pending</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div id="loading" class="text-center py-5">
+      <div class="spinner-border" style="color: #d88a9b; width: 3rem; height: 3rem;"></div>
+      <p class="mt-3 text-muted">Loading bookings...</p>
+    </div>
+
+    <!-- Table -->
+    <div id="tableWrapper" class="card shadow-sm d-none">
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0 align-middle">
+            <thead class="table-light">
+              <tr>
+                <th style="width: 80px;">ID</th>
+                <th>Customer</th>
+                <th>Event</th>
+                <th style="width: 80px;">Qty</th>
+                <th style="width: 110px;">Total</th>
+                <th style="width: 120px;">Booked At</th>
+                <th style="width: 130px;">Status</th>
+                <th style="width: 120px;" class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="bookingsTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty -->
+    <div id="emptyState" class="card shadow-sm d-none">
+      <div class="card-body text-center py-5">
+        <i class="bi bi-inbox" style="font-size: 3rem; color: #d88a9b;"></i>
+        <h5 class="mt-3">No bookings found</h5>
+        <p class="text-muted">Try a different search or filter</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- STATUS UPDATE MODAL -->
+  <div class="modal fade" id="statusModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">
+            <i class="bi bi-arrow-repeat" style="color: #d88a9b;"></i> Update Booking Status
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+
+          <div class="alert alert-light border small">
+            <strong id="modalBookingInfo">—</strong>
+          </div>
+
+          <label class="form-label">New Status</label>
+          <select class="form-select" id="newStatus">
+            <option value="confirmed">✅ Confirmed</option>
+            <option value="pending">⏳ Pending</option>
+            <option value="cancelled">❌ Cancelled</option>
+          </select>
+
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-primary" id="confirmStatusBtn" onclick="confirmStatusUpdate()">
+            <i class="bi bi-check-circle"></i> Update Status
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    // AUTH CHECK
+    const token = localStorage.getItem('token');
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+    if (!token || user.role !== 'organiser') {
+      window.location.href = '../index.html';
+    }
+
+    document.getElementById('organiserName').textContent = user.name || 'Organiser';
+
+    function logout() {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      window.location.href = '../index.html';
+    }
+
+    // ============================================
+    // MOCK DATA
+    // ============================================
+    let MOCK_BOOKINGS = [
+      { id: 1001, customer_name: 'John Doe', customer_email: 'john@example.com', event_id: 1, event_title: 'Tech Conference 2026', quantity: 2, total_price: 300.00, status: 'confirmed', booked_at: '2026-10-05T14:30:00' },
+      { id: 1002, customer_name: 'Sarah Lee', customer_email: 'sarah@example.com', event_id: 1, event_title: 'Tech Conference 2026', quantity: 1, total_price: 150.00, status: 'pending', booked_at: '2026-10-06T09:15:00' },
+      { id: 1003, customer_name: 'Mike Tan', customer_email: 'mike@example.com', event_id: 2, event_title: 'Startup Pitch Day', quantity: 3, total_price: 0.00, status: 'confirmed', booked_at: '2026-10-07T16:45:00' },
+      { id: 1004, customer_name: 'Emily Wong', customer_email: 'emily@example.com', event_id: 3, event_title: 'AI Workshop Series', quantity: 2, total_price: 200.00, status: 'confirmed', booked_at: '2026-10-08T11:20:00' },
+      { id: 1005, customer_name: 'Daniel Lim', customer_email: 'daniel@example.com', event_id: 1, event_title: 'Tech Conference 2026', quantity: 1, total_price: 150.00, status: 'cancelled', booked_at: '2026-10-09T13:00:00' },
+      { id: 1006, customer_name: 'Aisha Rahman', customer_email: 'aisha@example.com', event_id: 2, event_title: 'Startup Pitch Day', quantity: 4, total_price: 0.00, status: 'pending', booked_at: '2026-10-09T18:30:00' },
+      { id: 1007, customer_name: 'Chris Ng', customer_email: 'chris@example.com', event_id: 3, event_title: 'AI Workshop Series', quantity: 1, total_price: 100.00, status: 'confirmed', booked_at: '2026-10-10T08:45:00' }
+    ];
+
+    let filteredBookings = [];
+    let currentSearch = '';
+    let currentEventFilter = '';
+    let currentStatusFilter = '';
+    let currentBookingForStatus = null;
+
+    const statusModal = new bootstrap.Modal(document.getElementById('statusModal'));
+
+    // ============================================
+    // LOAD
+    // ============================================
+    async function loadBookings() {
+      const loading = document.getElementById('loading');
+      try {
+        // 🔁 MOCK
+        await new Promise(resolve => setTimeout(resolve, 500));
+        // ✅ REAL: const res = await fetch('.../api/organiser/bookings', {headers});
+
+        applyFilters();
+        loading.classList.add('d-none');
+      } catch (err) {
+        showAlert('❌ ' + err.message, 'danger');
+        loading.classList.add('d-none');
+      }
+    }
+
+    // ============================================
+    // APPLY FILTERS
+    // ============================================
+    function applyFilters() {
+      filteredBookings = MOCK_BOOKINGS.filter(b => {
+        const matchSearch = currentSearch === '' ||
+          b.customer_name.toLowerCase().includes(currentSearch) ||
+          b.customer_email.toLowerCase().includes(currentSearch) ||
+          b.event_title.toLowerCase().includes(currentSearch);
+        
+        const matchEvent = currentEventFilter === '' || b.event_id == currentEventFilter;
+        const matchStatus = currentStatusFilter === '' || b.status === currentStatusFilter;
+
+        return matchSearch && matchEvent && matchStatus;
+      });
+
+      renderBookings();
+    }
+
+    // ============================================
+    // RENDER
+    // ============================================
+    function renderBookings() {
+      const tableWrapper = document.getElementById('tableWrapper');
+      const empty = document.getElementById('emptyState');
+      const tbody = document.getElementById('bookingsTable');
+
+      document.getElementById('totalBadge').textContent = 
+        `${filteredBookings.length} booking${filteredBookings.length !== 1 ? 's' : ''}`;
+
+      if (filteredBookings.length === 0) {
+        tableWrapper.classList.add('d-none');
+        empty.classList.remove('d-none');
+        return;
+      }
+
+      tableWrapper.classList.remove('d-none');
+      empty.classList.add('d-none');
+
+      tbody.innerHTML = filteredBookings.map(b => {
+        // Status badge
+        let badgeClass = '';
+        let badgeIcon = '';
+        if (b.status === 'confirmed') {
+          badgeClass = 'bg-success';
+          badgeIcon = 'bi-check-circle';
+        } else if (b.status === 'pending') {
+          badgeClass = 'bg-warning text-dark';
+          badgeIcon = 'bi-clock';
+        } else {
+          badgeClass = 'bg-danger';
+          badgeIcon = 'bi-x-circle';
+        }
+
+        // Date format
+        const bookedDate = new Date(b.booked_at);
+        const bookedDisplay = bookedDate.toLocaleDateString('en-GB', {
+          day: '2-digit', month: 'short'
+        });
+
+        // Price format
+        const priceDisplay = b.total_price === 0 ? 'Free' : `RM ${b.total_price.toFixed(2)}`;
+
+        return `
+          <tr>
+            <td class="text-muted small fw-semibold">#${b.id}</td>
+            <td>
+              <div class="fw-semibold">${b.customer_name}</div>
+              <small class="text-muted">${b.customer_email}</small>
+            </td>
+            <td class="small">${b.event_title}</td>
+            <td class="text-center">${b.quantity}</td>
+            <td class="fw-semibold">${priceDisplay}</td>
+            <td class="text-muted small">${bookedDisplay}</td>
+            <td>
+              <span class="badge ${badgeClass}">
+                <i class="bi ${badgeIcon}"></i> ${b.status}
+              </span>
+            </td>
+            <td class="text-end">
+              <button class="btn btn-sm btn-outline-primary" onclick="openStatusModal(${b.id})">
+                <i class="bi bi-pencil"></i> Update
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // ============================================
+    // FILTER LISTENERS
+    // ============================================
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      currentSearch = e.target.value.toLowerCase().trim();
+      applyFilters();
+    });
+
+    document.getElementById('eventFilter').addEventListener('change', (e) => {
+      currentEventFilter = e.target.value;
+      applyFilters();
+    });
+
+    document.getElementById('statusFilter').addEventListener('change', (e) => {
+      currentStatusFilter = e.target.value;
+      applyFilters();
+    });
+
+    // ============================================
+    // UPDATE STATUS
+    // ============================================
+    function openStatusModal(bookingId) {
+      const booking = MOCK_BOOKINGS.find(b => b.id === bookingId);
+      if (!booking) return;
+
+      currentBookingForStatus = booking;
+      document.getElementById('modalBookingInfo').innerHTML = 
+        `<strong>#${booking.id}</strong> — ${booking.customer_name}<br>
+         <span class="text-muted">${booking.event_title} · ${booking.quantity} ticket(s)</span>`;
+      document.getElementById('newStatus').value = booking.status;
+      statusModal.show();
+    }
+
+    async function confirmStatusUpdate() {
+      if (!currentBookingForStatus) return;
+
+      const newStatus = document.getElementById('newStatus').value;
+      const btn = document.getElementById('confirmStatusBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Updating...';
+
+      try {
+        // 🔁 MOCK
+        await new Promise(resolve => setTimeout(resolve, 600));
+        currentBookingForStatus.status = newStatus;
+        // ✅ REAL: PUT /api/bookings/{id}/status
+
+        showAlert(`✅ Booking #${currentBookingForStatus.id} updated to "${newStatus}"`, 'success');
+        statusModal.hide();
+        applyFilters();
+
+      } catch (err) {
+        showAlert('❌ ' + err.message, 'danger');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-check-circle"></i> Update Status';
+        currentBookingForStatus = null;
+      }
+    }
+
+    // ============================================
+    // HELPERS
+    // ============================================
+    function showAlert(message, type) {
+      const box = document.getElementById('alertBox');
+      box.className = `alert alert-${type}`;
+      box.textContent = message;
+      box.classList.remove('d-none');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setTimeout(() => box.classList.add('d-none'), 4000);
+    }
+
+    // ============================================
+    // INIT
+    // ============================================
+    loadBookings();
+  </script>
+
+</body>
+</html>

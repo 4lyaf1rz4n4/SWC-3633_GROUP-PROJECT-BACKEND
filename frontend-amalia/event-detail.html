@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Event Details — EventTix</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet" />
+  
+  <!-- CUSTOM THEME -->
+  <link href="css/style.css" rel="stylesheet" />
+</head>
+<body class="bg-light">
+
+  <!-- ============================================ -->
+  <!-- NAVBAR                                        -->
+  <!-- ============================================ -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="events.html">
+        🎟️ EventTix
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav ms-auto" id="navLinks"></ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ============================================ -->
+  <!-- MAIN CONTENT                                  -->
+  <!-- ============================================ -->
+  <div class="container py-5">
+
+    <!-- Back button -->
+    <a href="events.html" class="btn btn-outline-secondary btn-sm mb-4">
+      <i class="bi bi-arrow-left"></i> Back to Events
+    </a>
+
+    <!-- Loading -->
+    <div id="loading" class="text-center py-5">
+      <div class="spinner-border" style="color: #d88a9b; width: 3rem; height: 3rem;"></div>
+      <p class="mt-3 text-muted">Loading event details...</p>
+    </div>
+
+    <!-- Error -->
+    <div id="errorBox" class="alert alert-danger d-none"></div>
+
+    <!-- Content (hidden until loaded) -->
+    <div id="content" class="d-none">
+      <div class="row g-4">
+
+        <!-- LEFT: Event details -->
+        <div class="col-12 col-lg-8">
+          <div class="card shadow-sm">
+            <div class="card-body p-4">
+
+              <!-- Badge & Title -->
+              <div class="d-flex justify-content-between align-items-start mb-3">
+                <span id="statusBadge" class="badge"></span>
+              </div>
+              <h1 class="mb-3" id="eventTitle">—</h1>
+              <p class="text-muted mb-4" id="eventDescription">—</p>
+
+              <hr />
+
+              <!-- Info grid -->
+              <div class="row g-3 mt-2">
+                <div class="col-md-6">
+                  <div class="d-flex align-items-start">
+                    <i class="bi bi-calendar-event fs-4 me-3" style="color: #d88a9b;"></i>
+                    <div>
+                      <small class="text-muted d-block">Date & Time</small>
+                      <strong id="eventDateTime">—</strong>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="d-flex align-items-start">
+                    <i class="bi bi-geo-alt fs-4 me-3" style="color: #d88a9b;"></i>
+                    <div>
+                      <small class="text-muted d-block">Venue</small>
+                      <strong id="eventVenue">—</strong>
+                      <small class="text-muted d-block" id="eventLocation">—</small>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="d-flex align-items-start">
+                    <i class="bi bi-ticket-perforated fs-4 me-3" style="color: #d88a9b;"></i>
+                    <div>
+                      <small class="text-muted d-block">Available Tickets</small>
+                      <strong id="eventAvailability">—</strong>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="d-flex align-items-start">
+                    <i class="bi bi-cash-coin fs-4 me-3" style="color: #d88a9b;"></i>
+                    <div>
+                      <small class="text-muted d-block">Price per Ticket</small>
+                      <strong id="eventPrice">—</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Booking form -->
+        <div class="col-12 col-lg-4">
+          <div class="card shadow-sm sticky-top" style="top: 20px;">
+            <div class="card-body p-4">
+
+              <h5 class="mb-3">
+                <i class="bi bi-ticket-perforated" style="color: #d88a9b;"></i>
+                Book Tickets
+              </h5>
+
+              <!-- Alert -->
+              <div id="alertBox" class="alert d-none" role="alert"></div>
+
+              <!-- Booking form -->
+              <form id="bookingForm">
+
+                <div class="mb-3">
+                  <label for="quantity" class="form-label">Quantity</label>
+                  <div class="input-group">
+                    <button type="button" class="btn btn-outline-secondary" id="decreaseBtn">−</button>
+                    <input 
+                      type="number" 
+                      class="form-control text-center" 
+                      id="quantity" 
+                      value="1" 
+                      min="1" 
+                      max="10"
+                    />
+                    <button type="button" class="btn btn-outline-secondary" id="increaseBtn">+</button>
+                  </div>
+                  <div class="form-text">Max 10 tickets per booking</div>
+                </div>
+
+                <hr />
+
+                <!-- Total -->
+                <div class="d-flex justify-content-between mb-3">
+                  <span class="text-muted">Price per ticket</span>
+                  <strong id="pricePerTicket">RM 0.00</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-3">
+                  <span class="text-muted">Quantity</span>
+                  <strong id="qtyDisplay">1</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-3 fs-5">
+                  <strong>Total</strong>
+                  <strong style="color: #d88a9b;" id="totalPrice">RM 0.00</strong>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 py-2" id="submitBtn">
+                  <i class="bi bi-check-circle"></i> Confirm Booking
+                </button>
+              </form>
+
+              <p class="text-center text-muted small mt-3 mb-0">
+                <i class="bi bi-shield-check"></i> Secure booking
+              </p>
+
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- NAVBAR LOGIC -->
+  <script>
+    function renderNavbar(activePage) {
+      const loggedIn = !!localStorage.getItem('token');
+      const user = JSON.parse(localStorage.getItem('user') || '{}');
+      const navLinks = document.getElementById('navLinks');
+
+      let html = `
+        <li class="nav-item">
+          <a class="nav-link ${activePage === 'events' ? 'active' : ''}" href="events.html">Events</a>
+        </li>
+      `;
+
+      if (loggedIn) {
+        html += `
+          <li class="nav-item">
+            <a class="nav-link ${activePage === 'bookings' ? 'active' : ''}" href="my-bookings.html">My Bookings</a>
+          </li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+              <i class="bi bi-person-circle"></i> ${user.name || 'User'}
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="#" onclick="logout(); return false;">
+                <i class="bi bi-box-arrow-right"></i> Logout
+              </a></li>
+            </ul>
+          </li>
+        `;
+      } else {
+        html += `
+          <li class="nav-item"><a class="nav-link" href="login.html">Login</a></li>
+          <li class="nav-item"><a class="nav-link" href="register.html">Register</a></li>
+        `;
+      }
+
+      navLinks.innerHTML = html;
+    }
+
+    function logout() {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      window.location.href = 'index.html';
+    }
+  </script>
+
+  <!-- EVENT DETAIL LOGIC -->
+  <script>
+    renderNavbar('events');
+
+    // ============================================
+    // MOCK DATA (sama macam events.html)
+    // ============================================
+    const MOCK_EVENTS = [
+      { id: 1, title: 'Tech Conference 2026', description: 'Annual technology conference featuring industry leaders, workshops, and networking opportunities.', date: '2026-11-15', time: '10:00 AM', venue_name: 'KLCC Hall A', venue_location: 'Kuala Lumpur', price: 150.00, available_tickets: 450, capacity: 500, status: 'available' },
+      { id: 2, title: 'Rock Concert Night', description: 'An unforgettable night with top local rock bands performing their greatest hits.', date: '2026-11-20', time: '08:00 PM', venue_name: 'Stadium Merdeka', venue_location: 'Kuala Lumpur', price: 200.00, available_tickets: 25, capacity: 5000, status: 'few_left' },
+      { id: 3, title: 'Startup Pitch Day', description: 'Watch aspiring founders pitch their ideas to investors and industry experts.', date: '2026-12-01', time: '02:00 PM', venue_name: 'Cyberjaya Convention Centre', venue_location: 'Cyberjaya', price: 0, available_tickets: 100, capacity: 100, status: 'available' },
+      { id: 4, title: 'Jazz & Wine Evening', description: 'Relaxing evening with smooth jazz and fine wine selections.', date: '2026-12-10', time: '07:30 PM', venue_name: 'The Ritz Ballroom', venue_location: 'Penang', price: 280.00, available_tickets: 0, capacity: 200, status: 'sold_out' },
+      { id: 5, title: 'Art Exhibition Opening', description: 'Contemporary art exhibition from Malaysian artists.', date: '2026-12-15', time: '11:00 AM', venue_name: 'National Art Gallery', venue_location: 'Kuala Lumpur', price: 30.00, available_tickets: 180, capacity: 300, status: 'available' },
+      { id: 6, title: 'Food Festival Weekend', description: 'Two days of amazing local and international cuisine.', date: '2026-12-20', time: '10:00 AM', venue_name: 'Putrajaya Lakefront', venue_location: 'Putrajaya', price: 50.00, available_tickets: 800, capacity: 2000, status: 'available' }
+    ];
+
+    // State
+    let currentEvent = null;
+
+    // ============================================
+    // GET EVENT ID FROM URL
+    // ============================================
+    const urlParams = new URLSearchParams(window.location.search);
+    const eventId = urlParams.get('id');
+
+    // ============================================
+    // LOAD EVENT
+    // ============================================
+    async function loadEvent() {
+      const loading = document.getElementById('loading');
+      const errorBox = document.getElementById('errorBox');
+
+      if (!eventId) {
+        errorBox.textContent = '❌ No event ID provided';
+        errorBox.classList.remove('d-none');
+        loading.classList.add('d-none');
+        return;
+      }
+
+      try {
+        // ==========================================
+        // 🔁 MOCK
+        // ==========================================
+        await new Promise(resolve => setTimeout(resolve, 500));
+        const event = MOCK_EVENTS.find(e => e.id == eventId);
+        
+        if (!event) {
+          throw new Error('Event not found');
+        }
+        // ==========================================
+        // 🔁 END MOCK
+        // ==========================================
+
+        // ==========================================
+        // ✅ REAL CODE
+        // ==========================================
+        // const res = await fetch(`http://localhost:8000/api/events/${eventId}`, {
+        //   headers: { 'Accept': 'application/json' }
+        // });
+        //
+        // if (!res.ok) throw new Error('Event not found');
+        // const event = await res.json();
+        // ==========================================
+
+        currentEvent = event;
+        displayEvent(event);
+
+        loading.classList.add('d-none');
+        document.getElementById('content').classList.remove('d-none');
+
+      } catch (err) {
+        errorBox.textContent = '❌ ' + err.message;
+        errorBox.classList.remove('d-none');
+        loading.classList.add('d-none');
+      }
+    }
+
+    // ============================================
+    // DISPLAY EVENT
+    // ============================================
+    function displayEvent(event) {
+      // Title & description
+      document.getElementById('eventTitle').textContent = event.title;
+      document.getElementById('eventDescription').textContent = event.description;
+      document.title = `${event.title} — EventTix`;
+
+      // Badge
+      const badge = document.getElementById('statusBadge');
+      if (event.available_tickets === 0) {
+        badge.className = 'badge bg-danger';
+        badge.textContent = 'Sold Out';
+      } else if (event.available_tickets < 50) {
+        badge.className = 'badge bg-warning text-dark';
+        badge.textContent = 'Few Left';
+      } else {
+        badge.className = 'badge bg-success';
+        badge.textContent = 'Available';
+      }
+
+      // Date & time
+      const dateObj = new Date(event.date);
+      const dateDisplay = dateObj.toLocaleDateString('en-GB', { 
+        weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' 
+      });
+      document.getElementById('eventDateTime').textContent = `${dateDisplay} · ${event.time}`;
+
+      // Venue
+      document.getElementById('eventVenue').textContent = event.venue_name;
+      document.getElementById('eventLocation').textContent = event.venue_location;
+
+      // Availability
+      document.getElementById('eventAvailability').textContent = 
+        `${event.available_tickets} / ${event.capacity} tickets`;
+
+      // Price
+      const priceDisplay = event.price === 0 ? 'Free' : `RM ${event.price.toFixed(2)}`;
+      document.getElementById('eventPrice').textContent = priceDisplay;
+      document.getElementById('pricePerTicket').textContent = priceDisplay;
+
+      // Update max quantity
+      const maxQty = Math.min(event.available_tickets, 10);
+      document.getElementById('quantity').max = maxQty;
+
+      // If sold out, disable booking form
+      if (event.available_tickets === 0) {
+        document.getElementById('submitBtn').disabled = true;
+        document.getElementById('submitBtn').innerHTML = 'Sold Out';
+        document.getElementById('quantity').disabled = true;
+        document.getElementById('increaseBtn').disabled = true;
+        document.getElementById('decreaseBtn').disabled = true;
+      }
+
+      updateTotal();
+    }
+
+    // ============================================
+    // QUANTITY HANDLING
+    // ============================================
+    const quantityInput = document.getElementById('quantity');
+    const increaseBtn = document.getElementById('increaseBtn');
+    const decreaseBtn = document.getElementById('decreaseBtn');
+
+    increaseBtn.addEventListener('click', () => {
+      const current = parseInt(quantityInput.value) || 1;
+      const max = parseInt(quantityInput.max) || 10;
+      if (current < max) {
+        quantityInput.value = current + 1;
+        updateTotal();
+      }
+    });
+
+    decreaseBtn.addEventListener('click', () => {
+      const current = parseInt(quantityInput.value) || 1;
+      if (current > 1) {
+        quantityInput.value = current - 1;
+        updateTotal();
+      }
+    });
+
+    quantityInput.addEventListener('input', updateTotal);
+
+    function updateTotal() {
+      if (!currentEvent) return;
+      const qty = parseInt(quantityInput.value) || 1;
+      const total = qty * currentEvent.price;
+      
+      document.getElementById('qtyDisplay').textContent = qty;
+      document.getElementById('totalPrice').textContent = 
+        currentEvent.price === 0 ? 'Free' : `RM ${total.toFixed(2)}`;
+    }
+
+    // ============================================
+    // BOOKING FORM SUBMIT
+    // ============================================
+    document.getElementById('bookingForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const alertBox = document.getElementById('alertBox');
+      const submitBtn = document.getElementById('submitBtn');
+
+      alertBox.classList.add('d-none');
+
+      // Check login
+      const token = localStorage.getItem('token');
+      if (!token) {
+        alertBox.className = 'alert alert-warning';
+        alertBox.innerHTML = '⚠️ Please <a href="login.html" class="alert-link">login</a> to book tickets.';
+        alertBox.classList.remove('d-none');
+        return;
+      }
+
+      const quantity = parseInt(quantityInput.value);
+
+      // Validate
+      if (!quantity || quantity < 1) {
+        alertBox.className = 'alert alert-danger';
+        alertBox.textContent = '❌ Please enter a valid quantity';
+        alertBox.classList.remove('d-none');
+        return;
+      }
+
+      if (quantity > currentEvent.available_tickets) {
+        alertBox.className = 'alert alert-danger';
+        alertBox.textContent = '❌ Not enough tickets available';
+        alertBox.classList.remove('d-none');
+        return;
+      }
+
+      // Disable button + show loading
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Booking...';
+
+      try {
+        // ==========================================
+        // 🔁 MOCK
+        // ==========================================
+        await new Promise(resolve => setTimeout(resolve, 1000));
+
+        const bookingId = Math.floor(Math.random() * 10000) + 1000;
+        
+        // ==========================================
+        // 🔁 END MOCK
+        // ==========================================
+
+        // ==========================================
+        // ✅ REAL CODE
+        // ==========================================
+        // const res = await fetch('http://localhost:8000/api/bookings', {
+        //   method: 'POST',
+        //   headers: {
+        //     'Content-Type': 'application/json',
+        //     'Accept': 'application/json',
+        //     'Authorization': `Bearer ${token}`
+        //   },
+        //   body: JSON.stringify({
+        //     event_id: currentEvent.id,
+        //     quantity: quantity
+        //   })
+        // });
+        //
+        // const data = await res.json();
+        //
+        // if (!res.ok) {
+        //   throw new Error(data.message || 'Booking failed');
+        // }
+        // ==========================================
+        // ✅ END REAL CODE
+
+        // Success
+        alertBox.className = 'alert alert-success';
+        alertBox.innerHTML = `✅ Booking confirmed! Booking #${bookingId}. Redirecting...`;
+        alertBox.classList.remove('d-none');
+
+        setTimeout(() => {
+          window.location.href = 'my-bookings.html';
+        }, 1500);
+
+      } catch (err) {
+        alertBox.className = 'alert alert-danger';
+        alertBox.textContent = '❌ ' + err.message;
+        alertBox.classList.remove('d-none');
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="bi bi-check-circle"></i> Confirm Booking';
+      }
+    });
+
+    // ============================================
+    // INIT
+    // ============================================
+    loadEvent();
+  </script>
+
+</body>
+</html>
