@@ -132,6 +132,48 @@ Located in: `/postman/` and `/postman-screenshots/`
 
 ## 🚀 How to Run
 
-### Frontend
+### Frontend (Static Server)
+
+From this folder:
+
 ```bash
 python3 -m http.server 3000
+```  
+
+### Backend API (Laravel)
+The full Laravel app runs from the group repo root:
+
+```bash
+cd ..
+composer install
+php artisan serve
+```
+
+API runs at: `http://localhost:8000/api/events`
+
+**Note:** Ensure database `event_ticketing` is imported via phpMyAdmin before starting.
+
+---
+
+## 📌 Notes
+
+- Frontend currently uses **mock data** — will connect to real API when backend deployed
+- JWT authentication is simulated in the frontend using localStorage
+- API base URL can be changed in `js/api.js`
+- Ensure both frontend (port 3000) and backend (port 8000) are running
+
+---
+
+## ✅ Contribution Summary
+
+| Area | Deliverables |
+|------|--------------|
+| **Frontend** | 13 HTML pages + shared CSS/JS |
+| **Design** | Custom soft pink + grey theme |
+| **Database** | 5 tables, 28 sample records, SQL scripts, ERD |
+| **Backend** | Event model, controller, API routes |
+| **Documentation** | README, API Documentation, Postman collection |
+
+---
+
+**Last Updated:** October 2026
