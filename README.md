@@ -19,7 +19,7 @@ Built with **Laravel 11 REST API** (backend) + **Vanilla JavaScript + Bootstrap 
 
 | # | Name | Student ID | Role |
 |---|------|-----------|------|
-| 1 | Alya Firzana | [ID] | [Role] |
+| 1 | Alya Firzana | AM2412018016 | User Module |
 | 2 | Amalia Qistina | AM2412018307 | Customer Frontend + Event Module Backend |
 | 3 | Ajlaa Halim | [ID] | [Role] |
 | 4 | [Name] | [ID] | [Role] |
@@ -32,10 +32,10 @@ Built with **Laravel 11 REST API** (backend) + **Vanilla JavaScript + Bootstrap 
 | Layer | Technology |
 |-------|-----------|
 | **Backend** | Laravel 11, PHP 8.4 |
-| **Database** | MySQL (5 tables) |
+| **Database** | MySQL (6 tables) |
 | **Frontend** | HTML5, CSS3 (Bootstrap 5), Vanilla JavaScript |
 | **API Testing** | Postman |
-| **Auth** | JWT / Sanctum (in progress) |
+| **Auth** |  Sanctum  |
 
 ---
 
