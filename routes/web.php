@@ -1,230 +1,551 @@
+
 <?php
+
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\DB;
-use App\Http\Controllers\Auth\LoginController;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
+
+use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\AdminVenueController;
 use App\Http\Controllers\AdminEventManagementController;
 use App\Http\Controllers\AdminBookingsController;
+use App\Http\Controllers\OrganiserManageEventsController;
+use App\Http\Controllers\OrganiserDashboardController;
+use App\Http\Controllers\OrganiserVenuePageController;
+use App\Http\Controllers\CustomerDashboardController;
+use App\Http\Controllers\BookingController;
+use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\AdminUsersApiController;
+
+/*
+|--------------------------------------------------------------------------
+| PUBLIC ROUTES
+|--------------------------------------------------------------------------
+*/
 
 Route::get('/', function () {
     return view('welcome');
 });
 
-
-
-Route::get('/admin/events', [
-    AdminEventManagementController::class,
-    'index'
-])->name('admin.events');
-
-Route::post('/admin/events', [
-    AdminEventManagementController::class,
-    'store'
-])->name('admin.events.store');
-
-Route::put('/admin/events/{id}', [
-    AdminEventManagementController::class,
-    'update'
-])->name('admin.events.update');
-
-Route::delete('/admin/events/{id}', [
-    AdminEventManagementController::class,
-    'destroy'
-])->name('admin.events.destroy');
-
-
-Route::get('/admin/venues', [AdminVenueController::class, 'index'])
-    ->name('admin.venues');
-
-Route::post('/admin/venues', [AdminVenueController::class, 'store'])
-    ->name('admin.venues.store');
-
-Route::put('/admin/venues/{id}', [AdminVenueController::class, 'update'])
-    ->name('admin.venues.update');
-
-Route::delete('/admin/venues/{id}', [AdminVenueController::class, 'destroy'])
-    ->name('admin.venues.destroy');
-
-
-
-
 /*
 |--------------------------------------------------------------------------
-| AEvent Users Management - CRUD
+| AUTHENTICATION ROUTES
 |--------------------------------------------------------------------------
 */
-
-// READ + SEARCH
-Route::get('/users', function (Request $request) {
-    $query = DB::table('users');
-
-    if ($request->filled('search')) {
-        $search = $request->search;
-
-        $query->where(function ($q) use ($search) {
-            $q->where('name', 'like', "%{$search}%")
-              ->orWhere('email', 'like', "%{$search}%");
-        });
-    }
-
-    $users = $query->orderByDesc('id')->get();
-
-    return view('admin.user-management', compact('users'));
-})->name('users.index');
-
-
-// SHOW CREATE FORM
-Route::get('/users/create', function () {
-    return view('admin.users-create');
-})->name('users.create');
-
-
- // CREATE + SAVE TO DATABASE
-Route::post('/users', function (Request $request) {
-    $validated = $request->validate([
-        'name' => ['required', 'string', 'max:255'],
-        'email' => [
-            'required',
-            'email',
-            'max:255',
-            Rule::unique('users', 'email'),
-        ],
-        'role' => [
-            'required',
-            Rule::in(['administrator', 'organiser', 'customer']),
-        ],
-        'password' => ['required', 'string', 'min:8'],
-    ]);
-
-    $data = [
-        'name' => $validated['name'],
-        'email' => $validated['email'],
-        'role' => $validated['role'],
-        'password' => Hash::make($validated['password']),
-        'created_at' => now(),
-        'updated_at' => now(),
-    ];
-
-    DB::table('users')->insert($data);
-
-    return redirect()
-        ->route('users.index')
-        ->with('success', 'User created successfully.');
-})->name('users.store');
-
-
-
-// SHOW EDIT FORM
-Route::get('/users/{id}/edit', function ($id) {
-    $user = DB::table('users')->where('id', $id)->first();
-
-    abort_if(!$user, 404);
-
-    return view('admin.users-edit', compact('user'));
-})->whereNumber('id')->name('users.edit');
-
-
-// UPDATE USER
-Route::put('/users/{id}', function (Request $request, $id) {
-    $user = DB::table('users')->where('id', $id)->first();
-
-    abort_if(!$user, 404);
-
-    $validated = $request->validate([
-        'name' => ['required', 'string', 'max:255'],
-        'email' => [
-            'required',
-            'email',
-            'max:255',
-            Rule::unique('users', 'email')->ignore($id, 'id'),
-        ],
-        'role' => ['required', 'string', 'max:50'],
-        'password' => ['nullable', 'string', 'min:8'],
-    ]);
-
-    $data = [
-        'name' => $validated['name'],
-        'email' => $validated['email'],
-    ];
-
-    if (Schema::hasColumn('users', 'role')) {
-        $data['role'] = $validated['role'];
-    }
-
-    // Only change password if a new one was entered.
-    if (
-        !empty($validated['password']) &&
-        Schema::hasColumn('users', 'password')
-    ) {
-        $data['password'] = Hash::make($validated['password']);
-    }
-
-    if (Schema::hasColumn('users', 'updated_at')) {
-        $data['updated_at'] = now();
-    }
-
-    DB::table('users')->where('id', $id)->update($data);
-
-    return redirect()
-        ->route('users.index')
-        ->with('success', 'User updated successfully.');
-})->whereNumber('id')->name('users.update');
-
-
-// DELETE USER
-Route::delete('/users/{id}', function ($id) {
-    $user = DB::table('users')->where('id', $id)->first();
-
-    abort_if(!$user, 404);
-
-    DB::table('users')->where('id', $id)->delete();
-
-    return redirect()
-        ->route('users.index')
-        ->with('success', 'User deleted successfully.');
-})->whereNumber('id')->name('users.destroy');
-
-
-// BOOKINGS MANAGEMENT
-
-Route::get('/bookings', [
-    AdminBookingsController::class,
-    'index'
-])->name('admin.bookings');
-
-Route::put('/bookings/{id}/status', [
-    AdminBookingsController::class,
-    'updateStatus'
-])->whereNumber('id')->name('admin.bookings.status');
-
-Route::delete('/bookings/{id}', [
-    AdminBookingsController::class,
-    'destroy'
-])->whereNumber('id')->name('admin.bookings.destroy');
-
-
-Route::view('/customer', 'customer.dashboard');
-
-Route::view('/organiser', 'organiser.dashboard');
-
-Route::view('/organiser/events', 'organiser.events');
-
-Route::view('/organiser/venues', 'organiser.venues');
-
-Route::view('/organiser/bookings', 'organiser.bookings');
-
-Route::view('/organiser/profile', 'organiser.profile');
 
 Route::get('/login', function () {
     return view('auth.login');
 })->name('login.form');
 
-Route::post('/login', [LoginController::class, 'login'])
-    ->name('login');
+Route::post('/login', [
+    LoginController::class,
+    'login'
+])->name('login');
 
-Route::post('/logout', [LoginController::class, 'logout'])
-    ->name('logout');
+Route::post('/logout', [
+    LoginController::class,
+    'logout'
+])->middleware('auth')->name('logout');
+
+/*
+|--------------------------------------------------------------------------
+| ADMIN ROUTES
+|--------------------------------------------------------------------------
+| Only users with role = administrator can access these routes.
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['auth', 'role:administrator'])
+    ->group(function () {
+
+        /*
+        |--------------------------------------------------------------------------
+        | ADMIN EVENT MANAGEMENT
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get('/admin/events', [
+            AdminEventManagementController::class,
+            'index'
+        ])->name('admin.events');
+
+        Route::post('/admin/events/{type}', [
+            AdminEventManagementController::class,
+            'store'
+        ])
+        ->where('type', 'events|venues|tickets')
+        ->name('admin.events.store');
+
+        Route::put('/admin/events/{type}/{id}', [
+            AdminEventManagementController::class,
+            'update'
+        ])
+        ->where('type', 'events|venues|tickets')
+        ->name('admin.events.update');
+
+        Route::delete('/admin/events/{type}/{id}', [
+            AdminEventManagementController::class,
+            'destroy'
+        ])
+        ->where('type', 'events|venues|tickets')
+        ->name('admin.events.destroy');
+
+        /*
+        |--------------------------------------------------------------------------
+        | ADMIN VENUE MANAGEMENT
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get('/admin/venues', [
+            AdminVenueController::class,
+            'index'
+        ])->name('admin.venues');
+
+        Route::post('/admin/venues', [
+            AdminVenueController::class,
+            'store'
+        ])->name('admin.venues.store');
+
+        Route::put('/admin/venues/{id}', [
+            AdminVenueController::class,
+            'update'
+        ])->name('admin.venues.update');
+
+        Route::delete('/admin/venues/{id}', [
+            AdminVenueController::class,
+            'destroy'
+        ])->name('admin.venues.destroy');
+
+        /*
+        |--------------------------------------------------------------------------
+        | AEVENT USERS MANAGEMENT - CRUD
+        |--------------------------------------------------------------------------
+        */
+
+
+    
+
+       // READ + SEARCH THROUGH REST API
+Route::get('/users', [
+    AdminUsersApiController::class,
+    'index'
+])->name('users.index');
+
+      
+        // SHOW CREATE FORM
+        Route::get('/users/create', function () {
+
+            return view('admin.users-create');
+
+        })->name('users.create');
+
+        // CREATE + SAVE TO DATABASE
+        Route::post('/users', function (Request $request) {
+
+            $validated = $request->validate([
+                'name' => [
+                    'required',
+                    'string',
+                    'max:255'
+                ],
+
+                'email' => [
+                    'required',
+                    'email',
+                    'max:255',
+                    Rule::unique('users', 'email'),
+                ],
+
+                'role' => [
+                    'required',
+                    Rule::in([
+                        'administrator',
+                        'organiser',
+                        'customer'
+                    ]),
+                ],
+
+                'password' => [
+                    'required',
+                    'string',
+                    'min:8'
+                ],
+            ]);
+
+            $data = [
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'role' => $validated['role'],
+                'password' => Hash::make(
+                    $validated['password']
+                ),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ];
+
+            DB::table('users')->insert($data);
+
+            return redirect()
+                ->route('users.index')
+                ->with(
+                    'success',
+                    'User created successfully.'
+                );
+
+        })->name('users.store');
+
+        // SHOW EDIT FORM
+        Route::get('/users/{id}/edit', function ($id) {
+
+            $user = DB::table('users')
+                ->where('id', $id)
+                ->first();
+
+            abort_if(!$user, 404);
+
+            return view(
+                'admin.users-edit',
+                compact('user')
+            );
+
+        })
+        ->whereNumber('id')
+        ->name('users.edit');
+
+        // UPDATE USER
+        Route::put('/users/{id}', function (
+            Request $request,
+            $id
+        ) {
+
+            $user = DB::table('users')
+                ->where('id', $id)
+                ->first();
+
+            abort_if(!$user, 404);
+
+            $validated = $request->validate([
+                'name' => [
+                    'required',
+                    'string',
+                    'max:255'
+                ],
+
+                'email' => [
+                    'required',
+                    'email',
+                    'max:255',
+                    Rule::unique('users', 'email')
+                        ->ignore($id, 'id'),
+                ],
+
+                'role' => [
+                    'required',
+                    Rule::in([
+                        'administrator',
+                        'organiser',
+                        'customer'
+                    ]),
+                ],
+
+                'password' => [
+                    'nullable',
+                    'string',
+                    'min:8'
+                ],
+            ]);
+
+            $data = [
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+            ];
+
+            if (Schema::hasColumn('users', 'role')) {
+                $data['role'] = $validated['role'];
+            }
+
+            if (
+                !empty($validated['password']) &&
+                Schema::hasColumn('users', 'password')
+            ) {
+                $data['password'] = Hash::make(
+                    $validated['password']
+                );
+            }
+
+            if (Schema::hasColumn('users', 'updated_at')) {
+                $data['updated_at'] = now();
+            }
+
+            DB::table('users')
+                ->where('id', $id)
+                ->update($data);
+
+            return redirect()
+                ->route('users.index')
+                ->with(
+                    'success',
+                    'User updated successfully.'
+                );
+
+        })
+        ->whereNumber('id')
+        ->name('users.update');
+
+        // DELETE USER
+        Route::delete('/users/{id}', function ($id) {
+
+            $user = DB::table('users')
+                ->where('id', $id)
+                ->first();
+
+            abort_if(!$user, 404);
+
+            DB::table('users')
+                ->where('id', $id)
+                ->delete();
+
+            return redirect()
+                ->route('users.index')
+                ->with(
+                    'success',
+                    'User deleted successfully.'
+                );
+
+        })
+        ->whereNumber('id')
+        ->name('users.destroy');
+
+        /*
+        |--------------------------------------------------------------------------
+        | ADMIN BOOKINGS MANAGEMENT
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get('/admin/bookings', [
+            AdminBookingsController::class,
+            'index'
+        ])->name('admin.bookings');
+
+        Route::put('/bookings/{id}/status', [
+            AdminBookingsController::class,
+            'updateStatus'
+        ])
+        ->whereNumber('id')
+        ->name('admin.bookings.status');
+
+        Route::delete('/bookings/{id}', [
+            AdminBookingsController::class,
+            'destroy'
+        ])
+        ->whereNumber('id')
+        ->name('admin.bookings.destroy');
+
+    });
+
+/*
+|--------------------------------------------------------------------------
+| ORGANISER ROUTES
+|--------------------------------------------------------------------------
+| Only users with role = organiser can access these routes.
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['auth', 'role:organiser'])
+    ->group(function () {
+
+        /*
+        |--------------------------------------------------------------------------
+        | ORGANISER DASHBOARD
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get('/organiser', [
+            OrganiserDashboardController::class,
+            'index'
+        ])->name('organiser.dashboard');
+
+        /*
+        |--------------------------------------------------------------------------
+        | ORGANISER EVENTS PAGE
+        |--------------------------------------------------------------------------
+        */
+
+        Route::view(
+            '/organiser/events',
+            'organiser.events'
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | ORGANISER VENUES PAGE
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get('/organiser/venues', [
+            OrganiserVenuePageController::class,
+            'index'
+        ])->name('organiser.venues');
+
+        /*
+        |--------------------------------------------------------------------------
+        | ORGANISER BOOKINGS PAGE
+        |--------------------------------------------------------------------------
+        */
+
+        Route::view(
+            '/organiser/bookings',
+            'organiser.bookings'
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | ORGANISER PROFILE
+        |--------------------------------------------------------------------------
+        */
+
+        Route::view(
+            '/organiser/profile',
+            'organiser.profile'
+        );
+
+    });
+
+/*
+|--------------------------------------------------------------------------
+| ORGANISER - MANAGE EVENTS CRUD
+|--------------------------------------------------------------------------
+| Protected by organiser role.
+|--------------------------------------------------------------------------
+*/
+
+    Route::get('/organiser/manage-events', [
+        OrganiserManageEventsController::class,
+        'index'
+    ])->name('organiser.manage-events.index');
+
+  Route::post('/organiser/manage-events', [
+        OrganiserManageEventsController::class,
+        'store'
+    ])->name('organiser.manage-events.store');
+
+    Route::put('/organiser/manage-events/{id}', [
+        OrganiserManageEventsController::class,
+        'update'
+    ])->name('organiser.manage-events.update');
+
+    Route::delete('/organiser/manage-events/{id}', [
+        OrganiserManageEventsController::class,
+        'destroy'
+    ])->name('organiser.manage-events.destroy');
+
+
+/*
+|--------------------------------------------------------------------------
+| CUSTOMER ROUTES
+|--------------------------------------------------------------------------
+| Only users with role = customer can access these routes.
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['auth', 'role:customer'])
+    ->group(function () {
+
+        /*
+        |--------------------------------------------------------------------------
+        | CUSTOMER DASHBOARD
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get('/customer', [
+            CustomerDashboardController::class,
+            'index'
+        ])->name('customer.dashboard');
+
+        /*
+        |--------------------------------------------------------------------------
+        | CUSTOMER PAGES
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get('/customer/bookings', [
+            CustomerDashboardController::class,
+            'index'
+        ])->name('customer.bookings.page');
+
+        Route::get('/events', [
+            CustomerDashboardController::class,
+            'index'
+        ])->name('customer.events');
+
+        Route::get('/bookings', [
+            CustomerDashboardController::class,
+            'index'
+        ])->name('customer.bookings');
+
+        Route::get('/venues', [
+            CustomerDashboardController::class,
+            'index'
+        ])->name('customer.venues');
+
+        Route::get('/saved-events', [
+            CustomerDashboardController::class,
+            'index'
+        ])->name('customer.saved');
+
+        /*
+        |--------------------------------------------------------------------------
+        | CUSTOMER BOOKING ACTIONS
+        |--------------------------------------------------------------------------
+        */
+
+        Route::post('/bookings', [
+            BookingController::class,
+            'store'
+        ])->name('customer.bookings.store');
+
+        Route::post('/bookings/{booking}/cancel', [
+            BookingController::class,
+            'cancel'
+        ])->name('customer.bookings.cancel');
+
+        /*
+        |--------------------------------------------------------------------------
+        | CUSTOMER PAYMENT
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get(
+            '/bookings/{booking}/payment',
+            [
+                PaymentController::class,
+                'show'
+            ]
+        )
+        ->whereNumber('booking')
+        ->name('customer.payment');
+
+        Route::post(
+            '/bookings/{booking}/payment',
+            [
+                PaymentController::class,
+                'process'
+            ]
+        )
+        ->whereNumber('booking')
+        ->name('customer.payment.process');
+
+        Route::get(
+            '/bookings/{booking}/receipt',
+            [
+                PaymentController::class,
+                'receipt'
+            ]
+        )
+        ->whereNumber('booking')
+        ->name('customer.payment.receipt');
+
+    });

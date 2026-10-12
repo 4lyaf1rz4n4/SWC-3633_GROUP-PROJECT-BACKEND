@@ -13,6 +13,57 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="{{ asset('css/admin-venue-management.css') }}">
+
+    <!-- LOGOUT BUTTON STYLE -->
+    <style>
+        .sidebar-logout-form {
+            margin-top: 14px;
+            width: 100%;
+        }
+
+        .sidebar-logout-button {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 12px;
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #D9E2EC;
+            border-radius: 10px;
+            background: #FFFFFF;
+            color: #62768A;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .sidebar-logout-button:hover {
+            background: #EEF5FA;
+            border-color: #D9EAF7;
+            color: #102A43;
+        }
+
+        .sidebar-logout-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            font-size: 17px;
+        }
+
+        @media (max-width: 760px) {
+            .sidebar-logout-button {
+                justify-content: center;
+                padding: 11px 5px;
+            }
+
+            .sidebar-logout-label {
+                display: none;
+            }
+        }
+    </style>
 </head>
 <body>
 
@@ -37,7 +88,7 @@
                 <span>⌂</span> Venue Management
             </a>
 
-            <a href="/bookings" class="nav-link">
+            <a href="{{ route('admin.bookings') }}" class="nav-link">
                 <span>▤</span> Booking Management
             </a>
 
@@ -54,6 +105,21 @@
                 <span>AEvent Admin</span>
             </div>
         </div>
+
+        <!-- LOGOUT BUTTON: ADDED -->
+        <form
+            action="{{ route('logout') }}"
+            method="POST"
+            class="sidebar-logout-form"
+            onsubmit="return confirm('Are you sure you want to log out?');"
+        >
+            @csrf
+
+            <button type="submit" class="sidebar-logout-button">
+                <span class="sidebar-logout-icon">↪</span>
+                <span class="sidebar-logout-label">Logout</span>
+            </button>
+        </form>
 
     </aside>
 

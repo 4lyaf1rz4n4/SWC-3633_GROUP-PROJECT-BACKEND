@@ -4,1218 +4,1873 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+
     <title>Organiser Dashboard | AEvent</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 
-    {{-- Reuse the exact Customer Dashboard stylesheet --}}
-    <link rel="stylesheet" href="{{ asset('css/customer-dashboard.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap"
+          rel="stylesheet">
+
+    <style>
+        :root {
+            --navy: #102A43;
+            --deep-navy: #071A2B;
+            --light-blue: #D9EAF7;
+            --pale-blue: #EEF5FA;
+            --white: #FFFFFF;
+            --text: #243B53;
+            --muted: #8293A5;
+            --border: #E5ECF2;
+            --background: #F7F9FC;
+            --green: #267653;
+            --red: #B42332;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            color: var(--text);
+            background: var(--background);
+            font-size: 14px;
+        }
+
+        button, input, select, textarea {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        /* MAIN LAYOUT */
+
+        .organiser-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 245px;
+            min-width: 245px;
+            min-height: 100vh;
+            background: var(--white);
+            border-right: 1px solid var(--border);
+            padding: 28px 18px 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            color: var(--navy);
+            font-family: 'Playfair Display', serif;
+            font-size: 25px;
+            font-weight: 700;
+            padding: 0 10px;
+            margin-bottom: 48px;
+        }
+
+        .brand-icon {
+            width: 39px;
+            height: 39px;
+            flex-shrink: 0;
+            border-radius: 12px;
+            background: var(--navy);
+            color: var(--white);
+            display: grid;
+            place-items: center;
+        }
+
+        .nav-label,
+        .eyebrow {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.8px;
+            color: var(--muted);
+        }
+
+        .nav-label {
+            padding: 0 12px;
+            margin-bottom: 15px;
+        }
+
+        .navigation {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            color: #62768A;
+            padding: 13px 14px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+        .nav-link span:first-child {
+            width: 20px;
+            flex-shrink: 0;
+            text-align: center;
+            font-size: 18px;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: var(--light-blue);
+            color: var(--navy);
+        }
+
+        /* ACCOUNT */
+
+        .sidebar-account {
+            margin-top: auto;
+            padding-top: 18px;
+        }
+
+        .sidebar-bottom {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 0 7px 17px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .admin-avatar {
+            width: 38px;
+            height: 38px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: var(--navy);
+            color: var(--white);
+            font-weight: 700;
+        }
+
+        .admin-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+        }
+
+        .admin-info strong {
+            color: var(--navy);
+            font-size: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .admin-info span {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        /* LOGOUT */
+
+        .logout-form {
+            margin-top: 15px;
+        }
+
+        .logout-button {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--white);
+            color: var(--navy);
+            font-size: 12px;
+            font-weight: 600;
+            text-align: left;
+            transition: .2s;
+        }
+
+        .logout-button:hover {
+            background: var(--pale-blue);
+            border-color: #BCCCDC;
+        }
+
+        .logout-icon {
+            width: 20px;
+            flex-shrink: 0;
+            text-align: center;
+            font-size: 18px;
+        }
+
+        /* MAIN CONTENT */
+
+        .main-content {
+            flex: 1;
+            min-width: 0;
+            padding: 27px 36px 20px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .breadcrumb {
+            color: var(--muted);
+            font-size: 12px;
+            margin-bottom: 7px;
+        }
+
+        .topbar h1 {
+            color: var(--deep-navy);
+            font-size: 25px;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 10px 14px;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #31A779;
+        }
+
+        /* MODULE VISIBILITY */
+
+        .module-page {
+            display: none;
+            animation: fadeIn .25s ease;
+        }
+
+        .module-page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(5px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* MODULE HEADINGS */
+
+        .module-heading {
+            margin-bottom: 24px;
+        }
+
+        .module-heading h2 {
+            color: var(--navy);
+            font-size: 25px;
+            margin-bottom: 7px;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .module-heading p {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        /* CARDS */
+
+        .module-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            min-width: 0;
+        }
+
+        .module-card h3 {
+            color: var(--navy);
+            font-size: 17px;
+            margin-bottom: 18px;
+        }
+
+        .module-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        /* DASHBOARD WELCOME */
+
+        .welcome-section {
+            min-height: 220px;
+            background: var(--navy);
+            color: var(--white);
+            border-radius: 18px;
+            padding: 32px 36px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            overflow: hidden;
+            margin-bottom: 25px;
+        }
+
+        .welcome-section .eyebrow {
+            color: #B9D5EB;
+            margin-bottom: 14px;
+        }
+
+        .welcome-section h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(25px, 3vw, 34px);
+            line-height: 1.3;
+            margin-bottom: 12px;
+        }
+
+        .welcome-section h2 span {
+            color: #B9D5EB;
+        }
+
+        .welcome-description {
+            color: #D9E5EF;
+            max-width: 500px;
+            line-height: 1.8;
+            font-size: 12px;
+            margin-bottom: 20px;
+        }
+
+        .welcome-decoration {
+            width: 145px;
+            height: 145px;
+            flex-shrink: 0;
+            border: 1px solid rgba(255,255,255,.25);
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            margin-right: 15px;
+            position: relative;
+        }
+
+        .welcome-decoration::before {
+            content: '';
+            position: absolute;
+            width: 112px;
+            height: 112px;
+            border: 1px solid rgba(255,255,255,.22);
+            border-radius: 50%;
+        }
+
+        .welcome-decoration span {
+            font-family: 'Playfair Display', serif;
+            font-size: 45px;
+            color: var(--light-blue);
+        }
+
+        /* STATISTICS */
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 17px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            min-width: 0;
+            padding: 20px;
+            border: 1px solid var(--border);
+            background: var(--white);
+            border-radius: 14px;
+            transition: .2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(16,42,67,.05);
+        }
+
+        .stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            color: #718398;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .stat-icon {
+            width: 34px;
+            height: 34px;
+            display: grid;
+            place-items: center;
+            border-radius: 10px;
+            background: var(--pale-blue);
+            color: var(--navy);
+            font-size: 18px;
+        }
+
+        .stat-card h3 {
+            font-size: 27px;
+            color: var(--navy);
+            margin: 15px 0 6px;
+            overflow-wrap: anywhere;
+        }
+
+        .stat-card p {
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        /* BUTTONS */
+
+        .primary-btn,
+        .secondary-btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            border-radius: 9px;
+            padding: 11px 17px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .primary-btn {
+            background: var(--navy);
+            color: var(--white);
+            border: 1px solid var(--navy);
+        }
+
+        .primary-btn:hover {
+            background: var(--deep-navy);
+            transform: translateY(-1px);
+        }
+
+        .welcome-section .primary-btn {
+            background: var(--white);
+            color: var(--navy);
+            border-color: var(--white);
+        }
+
+        .welcome-section .primary-btn:hover {
+            background: var(--light-blue);
+        }
+
+        .secondary-btn {
+            background: var(--white);
+            color: var(--navy);
+            border: 1px solid var(--border);
+        }
+
+        .secondary-btn:hover {
+            background: var(--pale-blue);
+        }
+
+        /* FORMS */
+
+        .module-form {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: var(--white);
+            color: var(--text);
+            font-size: 13px;
+            outline: none;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--navy);
+            box-shadow: 0 0 0 3px rgba(16,42,67,.08);
+        }
+
+        .form-group textarea {
+            min-height: 105px;
+            resize: vertical;
+        }
+
+        /* TABLES */
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .module-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 580px;
+        }
+
+        .module-table th,
+        .module-table td {
+            padding: 15px 12px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .module-table th {
+            background: var(--pale-blue);
+            color: var(--navy);
+            font-weight: 700;
+        }
+
+        .module-table td {
+            color: var(--text);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            background: var(--light-blue);
+            color: var(--navy);
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        /* EMPTY STATES */
+
+        .empty-state {
+            padding: 30px 20px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        .empty-state strong {
+            display: block;
+            color: var(--navy);
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+
+        /* REPORTS AND PROFILE */
+
+        .profile-avatar {
+            width: 68px;
+            height: 68px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--light-blue);
+            color: var(--navy);
+            border-radius: 50%;
+            font-size: 25px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .report-item {
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .report-item:last-child {
+            border-bottom: none;
+        }
+
+        .report-item strong {
+            display: block;
+            color: var(--navy);
+            margin-bottom: 6px;
+        }
+
+        .report-item span {
+            color: var(--muted);
+            font-size: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .form-message {
+            display: none;
+            padding: 12px;
+            margin-top: 16px;
+            border-radius: 9px;
+            background: var(--pale-blue);
+            color: var(--navy);
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        /* FOOTER */
+
+        .page-footer {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            color: #8A9BAD;
+            font-size: 10px;
+            padding: 25px 2px 0;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 1100px) {
+            .sidebar {
+                width: 215px;
+                min-width: 215px;
+            }
+
+            .main-content {
+                padding: 25px 22px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 760px) {
+            .organiser-layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                min-width: 0;
+                min-height: auto;
+                padding: 18px;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .brand {
+                margin-bottom: 22px;
+            }
+
+            .navigation {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .nav-label {
+                margin-bottom: 10px;
+            }
+
+            .nav-link {
+                padding: 11px 10px;
+                font-size: 12px;
+            }
+
+            .sidebar-account {
+                margin-top: 20px;
+            }
+
+            .main-content {
+                padding: 22px 16px;
+            }
+
+            .welcome-section {
+                padding: 25px 22px;
+            }
+
+            .welcome-decoration {
+                display: none;
+            }
+
+            .topbar h1 {
+                font-size: 21px;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .navigation {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .welcome-section h2 {
+                font-size: 26px;
+            }
+
+            .stats-grid,
+            .module-grid,
+            .module-form {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group.full-width {
+                grid-column: auto;
+            }
+
+            .section-actions {
+                align-items: flex-start !important;
+                flex-direction: column;
+            }
+
+            .page-footer {
+                flex-direction: column;
+            }
+
+            .module-card {
+                padding: 17px;
+            }
+        }
+
+/* RECENT EVENTS - BOOKING RECORDS STYLE */
+
+.recent-events-section {
+    margin-top: 24px;
+    padding: 24px;
+    background: #FFFFFF;
+    border: 1px solid #E5ECF2;
+    border-radius: 16px;
+}
+
+.recent-events-section .booking-records-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.recent-events-section .booking-records-header h3 {
+    margin: 0;
+    color: #102A43;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.recent-events-section .booking-records-header p {
+    margin: 5px 0 0;
+    color: #8293A5;
+    font-size: 13px;
+}
+
+.recent-events-section .booking-view-all {
+    color: #102A43;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.recent-events-section .booking-records-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.recent-events-section .booking-record-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 17px 0;
+    border-bottom: 1px solid #EDF1F5;
+}
+
+.recent-events-section .booking-record-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.recent-events-section .booking-record-details {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-width: 0;
+}
+
+.recent-events-section .booking-record-icon {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: #EEF5FA;
+    color: #102A43;
+}
+
+.recent-events-section .booking-record-info {
+    min-width: 0;
+}
+
+.recent-events-section .booking-record-info h4 {
+    margin: 0 0 5px;
+    color: #102A43;
+    font-size: 14px;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+
+.recent-events-section .booking-record-info p {
+    margin: 0;
+    color: #8293A5;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.recent-events-section .booking-record-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 7px;
+    flex-shrink: 0;
+}
+
+.recent-events-section .recent-status {
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: #EEF2F6;
+    color: #526579;
+    font-size: 11px;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.recent-events-section .status-published {
+    background: #E8F7EF;
+    color: #217548;
+}
+
+.recent-events-section .status-draft {
+    background: #FFF4D9;
+    color: #956A10;
+}
+
+.recent-events-section .status-cancelled {
+    background: #FDECEC;
+    color: #B42318;
+}
+
+.recent-events-section .booking-record-tickets {
+    color: #8293A5;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.recent-events-section .booking-record-empty {
+    padding: 24px 0;
+    color: #8293A5;
+    font-size: 13px;
+    text-align: center;
+}
+
+.recent-events-section .booking-record-empty p {
+    margin: 0;
+}
+
+@media (max-width: 600px) {
+    .recent-events-section {
+        padding: 17px;
+    }
+
+    .recent-events-section .booking-record-row {
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .recent-events-section .booking-record-meta {
+        max-width: 120px;
+        text-align: right;
+    }
+
+    .recent-events-section .booking-record-tickets {
+        white-space: normal;
+        line-height: 1.5;
+    }
+}
+
+
+    </style>
 </head>
+
 <body>
 
-<div class="customer-layout">
+<div class="organiser-layout">
 
     {{-- SIDEBAR --}}
     <aside class="sidebar">
-        <a href="/organiser" class="brand">
+
+        <a href="{{ url('/organiser') }}" class="brand">
             <span class="brand-icon">A</span>
             <span>AEvent</span>
         </a>
 
-        <p class="nav-label">ORGANISER MENU</p>
+        <p class="nav-label">ORGANISER WORKSPACE</p>
 
         <nav class="navigation">
+
             <a href="#dashboard" class="nav-link active" data-page="dashboard">
-                <span>⌂</span> Dashboard
+                <span>⌂</span>
+                <span>Dashboard</span>
             </a>
 
-            <a href="#events" class="nav-link" data-page="events">
-                <span>▦</span> My Events
+            <a href="{{ url('/events') }}" class="nav-link" data-page="my-events">
+                <span>▣</span>
+                <span>My Events</span>
             </a>
 
-            <a href="#venues" class="nav-link" data-page="venues">
-                <span>⌖</span> Venues
+            <a href="#create-event" class="nav-link" data-page="create-event">
+                <span>＋</span>
+                <span>Create Event</span>
             </a>
 
-            <a href="#bookings" class="nav-link" data-page="bookings">
-                <span>▤</span> Bookings
+            <a href="{{ url('/bookings') }}" class="nav-link" data-page="bookings">
+                <span>▤</span>
+                <span>Bookings &amp; Tickets</span>
             </a>
 
-            <a href="#profile" class="nav-link" data-page="profile">
-                <span>♙</span> My Profile
+            <a href="#reports-profile" class="nav-link" data-page="reports-profile">
+                <span>▥</span>
+                <span>Reports &amp; Profile</span>
             </a>
+
         </nav>
 
-        <div class="sidebar-bottom">
-            <div class="admin-avatar">A</div>
-            <div class="admin-info">
-                <strong>Alya Firzana</strong>
-                <span>Organiser Account</span>
-            </div>
-        </div>
-    </aside>
+        {{-- ACCOUNT AND LOGOUT --}}
+        <div class="sidebar-account">
 
+            <div class="sidebar-bottom">
+
+                <div class="admin-avatar">
+                    {{ strtoupper(substr(auth()->user()->name ?? 'O', 0, 1)) }}
+                </div>
+
+                <div class="admin-info">
+                    <strong>{{ auth()->user()->name ?? 'Organiser' }}</strong>
+                    <span>Organiser Account</span>
+                </div>
+
+            </div>
+
+            <form action="{{ route('logout') }}" method="POST" class="logout-form">
+                @csrf
+
+                <button type="submit" class="logout-button">
+                    <span class="logout-icon">↪</span>
+                    <span>Logout</span>
+                </button>
+            </form>
+
+        </div>
+
+    </aside>
 
     {{-- MAIN CONTENT --}}
     <main class="main-content">
 
         {{-- TOPBAR --}}
         <header class="topbar">
+
             <div>
                 <p class="breadcrumb">AEvent / Organiser</p>
-                <h1 id="pageTitle">Dashboard</h1>
+                <h1 id="page-title">Organiser Dashboard</h1>
             </div>
 
             <div class="topbar-right">
                 <span class="status-dot"></span>
-                Organiser
+                <span>Organiser Workspace</span>
             </div>
+
         </header>
 
+        {{-- DASHBOARD --}}
+        <section class="module-page active" id="page-dashboard">
 
-        {{-- ==================================================
-             DASHBOARD
-        ================================================== --}}
-        <section class="page-section" id="dashboard">
+            <div class="welcome-section">
 
-            <section class="welcome-section">
-                <div class="welcome-content">
-                    <p class="eyebrow">YOUR ORGANISER WORKSPACE</p>
+                <div>
+                    <p class="eyebrow">ORGANISER WORKSPACE</p>
 
-                    <h2>Bring your events<br>to <span>life.</span></h2>
+                    <h2>
+                        Welcome back,<br>
+                        <span>{{ auth()->user()->name ?? 'Organiser' }}</span>
+                    </h2>
 
                     <p class="welcome-description">
-                        Create memorable experiences, manage your venues
-                        and keep track of all your bookings in one place.
+                        Manage your events, monitor ticket sales and keep track
+                        of your bookings from one organised workspace.
                     </p>
 
-                    <button class="primary-button" data-go="events">
-                        Create an Event <span>→</span>
+                    <button type="button" class="primary-btn"
+                            onclick="showPage('create-event')">
+                        + Create New Event
                     </button>
                 </div>
 
                 <div class="welcome-decoration">
                     <span>A</span>
                 </div>
-            </section>
 
+            </div>
 
             {{-- STATISTICS --}}
-            <section class="stats-grid">
+            <div class="stats-grid">
 
-                <article class="stat-card">
+                <div class="stat-card">
                     <div class="stat-top">
-                        Total Events
-                        <span class="stat-icon">▦</span>
+                        <span>Total Events</span>
+                        <span class="stat-icon">▣</span>
                     </div>
+                    <h3 id="total-events">{{ $totalEvents }}</h3>
+                    <p>Events created by you</p>
+                </div>
 
-                    <h3 id="dashEventCount">4</h3>
-                    <p>Events in your workspace</p>
-                </article>
-
-                <article class="stat-card">
+                <div class="stat-card">
                     <div class="stat-top">
-                        Total Bookings
-                        <span class="stat-icon">▤</span>
-                    </div>
-
-                    <h3 id="dashBookingCount">128</h3>
-                    <p>Across all event records</p>
-                </article>
-
-                <article class="stat-card">
-                    <div class="stat-top">
-                        Available Venues
-                        <span class="stat-icon">⌖</span>
-                    </div>
-
-                    <h3 id="dashVenueCount">6</h3>
-                    <p>Venue records available</p>
-                </article>
-
-                <article class="stat-card">
-                    <div class="stat-top">
-                        Pending Bookings
+                        <span>Upcoming Events</span>
                         <span class="stat-icon">◷</span>
                     </div>
-
-                    <h3 id="dashPendingCount">3</h3>
-                    <p>Require your attention</p>
-                </article>
-
-            </section>
-
-
-            {{-- UPCOMING EVENTS --}}
-            <div class="section-heading">
-                <div>
-                    <p class="eyebrow">YOUR EVENT SCHEDULE</p>
-                    <h2>Upcoming Events</h2>
-                    <p>Keep track of your upcoming activities.</p>
+                    <h3 id="upcoming-events">{{ $upcomingEventsCount }}</h3>
+                    <p>Scheduled future events</p>
                 </div>
 
-                <button class="text-button" data-go="events">
-                    View all →
-                </button>
-            </div>
-
-            <div class="event-grid" id="featuredEvents"></div>
-
-
-            {{-- RECENT BOOKINGS --}}
-            <div class="section-heading">
-                <div>
-                    <p class="eyebrow">BOOKING ACTIVITY</p>
-                    <h2>Recent Bookings</h2>
-                    <p>Review the latest booking requests.</p>
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span>Tickets Sold</span>
+                        <span class="stat-icon">▤</span>
+                    </div>
+                    <h3 id="tickets-sold"> {{ number_format($ticketsSold) }}</h3>
+                    <p>Total tickets sold</p>
                 </div>
 
-                <button class="text-button" data-go="bookings">
-                    View bookings →
-                </button>
-            </div>
-
-            <div class="booking-list" id="dashboardBookings"></div>
-
-        </section>
-
-
-        {{-- ==================================================
-             MY EVENTS
-        ================================================== --}}
-        <section class="page-section" id="events" hidden>
-
-            <div class="page-intro">
-                <p class="eyebrow">EVENT MANAGEMENT</p>
-                <h2>My Events</h2>
-                <p>Create, search and manage your event listings.</p>
-            </div>
-
-            <div class="section-heading">
-                <div>
-                    <p class="eyebrow">YOUR COLLECTION</p>
-                    <h2>All Events</h2>
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span>Total Revenue</span>
+                        <span class="stat-icon">RM</span>
+                    </div>
+                    <h3 id="total-revenue">RM {{ number_format($totalRevenue, 2) }}</h3>
+                    <p>Revenue from ticket sales</p>
                 </div>
 
-                <button class="primary-button" id="showCreateEvent">
-                    + Create Event
-                </button>
             </div>
 
-            <div class="toolbar">
-                <label class="search-box">
-                    <span>⌕</span>
-                    <input type="search" id="eventSearch"
-                           placeholder="Search event or location...">
-                </label>
+            <div class="module-card">
 
-                <select id="categoryFilter">
-                    <option value="All">All Categories</option>
-                    <option value="Music">Music</option>
-                    <option value="Technology">Technology</option>
-                    <option value="Business">Business</option>
-                    <option value="Arts">Arts</option>
-                    <option value="Lifestyle">Lifestyle</option>
-                </select>
-            </div>
+                <div class="section-actions"
+                     style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:18px;">
 
-            <div class="category-list" id="categoryButtons">
-                <button class="category-button active" data-category="All">All Events</button>
-                <button class="category-button" data-category="Music">Music</button>
-                <button class="category-button" data-category="Technology">Technology</button>
-                <button class="category-button" data-category="Business">Business</button>
-                <button class="category-button" data-category="Arts">Arts</button>
-                <button class="category-button" data-category="Lifestyle">Lifestyle</button>
-            </div>
+                    <div>
+                        <h3 style="margin-bottom:6px;">Recent Events</h3>
+                        <p style="font-size:12px; color:var(--muted);">
+                            A quick overview of your events.
+                        </p>
+                    </div>
 
-            <div class="event-grid" id="allEvents"></div>
-
-            <div class="empty-state" id="eventEmpty" hidden>
-                <div class="empty-icon">⌕</div>
-                <strong>No events found</strong>
-                <p>Try another search term or category.</p>
-            </div>
-
-        </section>
-
-
-        {{-- ==================================================
-             VENUES
-        ================================================== --}}
-        <section class="page-section" id="venues" hidden>
-
-            <div class="page-intro">
-                <p class="eyebrow">VENUE MANAGEMENT</p>
-                <h2>Explore Venues</h2>
-                <p>Review venue details and associated event listings.</p>
-            </div>
-
-            <div class="toolbar">
-                <label class="search-box">
-                    <span>⌕</span>
-                    <input type="search" id="venueSearch"
-                           placeholder="Search venue or location...">
-                </label>
-            </div>
-
-            <div class="event-grid" id="venueGrid"></div>
-
-            <div class="empty-state" id="venueEmpty" hidden>
-                <div class="empty-icon">⌖</div>
-                <strong>No venues found</strong>
-                <p>Try searching with another venue or location.</p>
-            </div>
-
-        </section>
-
-
-        {{-- ==================================================
-             BOOKINGS
-        ================================================== --}}
-        <section class="page-section" id="bookings" hidden>
-
-            <div class="page-intro">
-                <p class="eyebrow">BOOKING MANAGEMENT</p>
-                <h2>Event Bookings</h2>
-                <p>Review booking records and update their statuses.</p>
-            </div>
-
-            <div class="category-list">
-                <button class="category-button active"
-                        data-booking-filter="All">All Bookings</button>
-
-                <button class="category-button"
-                        data-booking-filter="Confirmed">Confirmed</button>
-
-                <button class="category-button"
-                        data-booking-filter="Pending">Pending</button>
-
-                <button class="category-button"
-                        data-booking-filter="Cancelled">Cancelled</button>
-            </div>
-
-            <div class="booking-list" id="allBookings"></div>
-
-            <div class="empty-state" id="bookingEmpty" hidden>
-                <div class="empty-icon">▤</div>
-                <strong>No bookings to display</strong>
-                <p>There are no booking records in this category.</p>
-            </div>
-
-        </section>
-
-
-        {{-- ==================================================
-             PROFILE
-        ================================================== --}}
-        <section class="page-section" id="profile" hidden>
-
-            <div class="page-intro">
-                <p class="eyebrow">ACCOUNT MANAGEMENT</p>
-                <h2>My Profile</h2>
-                <p>Manage your organiser account information.</p>
-            </div>
-
-            <div class="venue-card profile-card">
-                <div class="admin-avatar profile-avatar">A</div>
-
-                <p class="eyebrow">ORGANISER ACCOUNT</p>
-                <h2 id="profileDisplayName">Alya Firzana</h2>
-                <p class="event-location">Organiser</p>
-
-                <form id="profileForm" class="profile-form">
-
-                    <label for="profileName">Full Name</label>
-                    <input type="text" id="profileName"
-                           value="Alya Firzana" required maxlength="100">
-
-                    <label for="profileEmail">Email Address</label>
-                    <input type="email" id="profileEmail"
-                           value="alya@example.com" required maxlength="150">
-
-                    <label for="profilePhone">Phone Number</label>
-                    <input type="tel" id="profilePhone"
-                           placeholder="Enter your phone number" maxlength="25">
-
-                    <button type="submit" class="primary-button">
-                        Save Profile
+                    <button type="button" class="secondary-btn"
+                            onclick="showPage('my-events')">
+                        View All Events
                     </button>
 
-                </form>
+                </div>
 
-                <p class="venue-description">
-                    Demo profile only. Changes are kept in this page's
-                    current session and are not saved to a database.
+                
+{{-- RECENT EVENTS --}}
+<div class="booking-records-section recent-events-section">
+
+    <div class="booking-records-header">
+        <div>
+            <h3>Recent Events</h3>
+            <p>Your latest event activities</p>
+        </div>
+
+       
+    </div>
+
+    <div class="booking-records-list">
+
+        @forelse(($myEvents ?? collect())->take(5) as $event)
+
+            <div class="booking-record-row">
+
+                <div class="booking-record-details">
+                    <div class="booking-record-icon">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+
+                    <div class="booking-record-info">
+                        <h4>{{ $event->event_name }}</h4>
+
+                        <p>
+                            {{ \Carbon\Carbon::parse($event->event_date)->format('d M Y') }}
+                            <span>&middot;</span>
+                            {{ $event->category ?: 'General Event' }}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="booking-record-meta">
+                    <span class="recent-status
+                        {{ strtolower($event->status) === 'published' ? 'status-published' : '' }}
+                        {{ strtolower($event->status) === 'draft' ? 'status-draft' : '' }}
+                        {{ strtolower($event->status) === 'cancelled' ? 'status-cancelled' : '' }}">
+                        {{ ucfirst($event->status) }}
+                    </span>
+
+                    <span class="booking-record-tickets">
+                        {{ number_format((int) ($event->available_tickets ?? 0)) }}
+                        tickets available
+                    </span>
+                </div>
+
+            </div>
+
+        @empty
+
+            <div class="booking-record-empty">
+                <p>No events to display yet.</p>
+            </div>
+
+        @endforelse
+
+    </div>
+
+</div>
+
+
+            </div>
+
+        </section>
+
+        {{-- MY EVENTS --}}
+        <section class="module-page" id="page-my-events">
+
+            <div class="module-heading">
+                <h2>My Events</h2>
+                <p>View and manage the events you organise.</p>
+            </div>
+
+            <div class="module-card">
+
+                <div class="section-actions"
+                     style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:18px;">
+
+                    <h3 style="margin:0;">Event List</h3>
+
+                    <button type="button" class="primary-btn"
+                            onclick="showPage('create-event')">
+                        + Create Event
+                    </button>
+
+                </div>
+
+                <div class="table-wrap">
+                    <table class="module-table">
+
+                        <thead>
+                            <tr>
+                                <th>Event Name</th>
+                                <th>Category</th>
+                                <th>Event Date</th>
+                                <th>Ticket Price</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                      
+<tbody id="my-events-table">
+    @forelse ($myEvents as $event)
+        <tr>
+            <td>{{ $event->event_name }}</td>
+            <td>{{ $event->category ?? 'Not specified' }}</td>
+            <td>{{ $event->event_date }}</td>
+            <td>RM {{ number_format($event->ticket_price, 2) }}</td>
+            
+<td>
+    <span class="status-badge">
+        {{ ucfirst($event->status) }}
+    </span>
+</td>
+
+<td>
+    <div style="display:flex; align-items:center; gap:8px;">
+
+        {{-- VIEW EVENT --}}
+        <button type="button"
+                class="secondary-btn"
+                style="padding:7px 10px;"
+                onclick="viewEvent({{ $event->id }})">
+            View
+        </button>
+
+        {{-- EDIT EVENT --}}
+        <button type="button"
+                class="primary-btn"
+                style="padding:7px 10px;"
+                onclick="editEvent({{ $event->id }})">
+            Edit
+        </button>
+
+        {{-- DELETE EVENT --}}
+        <form action="{{ route('organiser.manage-events.destroy', $event->id) }}"
+              method="POST"
+              onsubmit="return confirm('Are you sure you want to delete this event?');"
+              style="display:inline;">
+            @csrf
+            @method('DELETE')
+
+            <button type="submit"
+                    class="secondary-btn"
+                    style="padding:7px 10px; color:#B42332; border-color:#F0C6CB;">
+                Delete
+            </button>
+        </form>
+
+    </div>
+</td>
+
+        </tr>
+    @empty
+        <tr>
+            <td colspan="6">
+                <div class="empty-state">
+                    <strong>No events found</strong>
+                    Create your first event to see it here.
+                </div>
+            </td>
+        </tr>
+    @endforelse
+</tbody>
+
+
+                    </table>
+                </div>
+
+            </div>
+
+        </section>
+
+
+{{-- VIEW / EDIT EVENT MODAL --}}
+<div id="event-modal"
+     style="display:none; position:fixed; inset:0; z-index:9999;
+            background:rgba(7,26,43,.6); padding:20px;
+            align-items:center; justify-content:center; overflow-y:auto;">
+
+    <div style="background:#FFFFFF; width:100%; max-width:720px;
+                max-height:90vh; overflow-y:auto; border-radius:16px;
+                padding:28px;">
+
+        <div style="display:flex; justify-content:space-between;
+                    align-items:center; gap:12px; margin-bottom:24px;">
+
+            <div>
+                <h2 id="event-modal-title"
+                    style="color:#102A43; font-size:22px;">
+                    Event Details
+                </h2>
+
+                <p style="color:#8293A5; font-size:12px; margin-top:6px;">
+                    View or update your event information.
                 </p>
             </div>
 
-        </section>
-
-
-        <footer class="page-footer">
-            <span>© 2026 AEvent. All rights reserved.</span>
-            <span>Organiser Workspace</span>
-        </footer>
-
-    </main>
-</div>
-
-
-{{-- ==================================================
-     EVENT DETAILS MODAL
-================================================== --}}
-<div class="modal-overlay" id="eventModal" hidden>
-    <section class="modal-card" role="dialog"
-             aria-modal="true" aria-labelledby="modalEventTitle">
-
-        <div class="modal-heading">
-            <div>
-                <p class="eyebrow">EVENT INFORMATION</p>
-                <h2 id="modalEventTitle">Event Details</h2>
-            </div>
-
-            <button class="close-button" id="closeEventModal"
-                    aria-label="Close">&times;</button>
-        </div>
-
-        <div class="modal-category" id="modalCategory"></div>
-        <p class="modal-description" id="modalDescription"></p>
-
-        <div class="detail-row">
-            <span>Date</span><strong id="modalDate"></strong>
-        </div>
-
-        <div class="detail-row">
-            <span>Time</span><strong id="modalTime"></strong>
-        </div>
-
-        <div class="detail-row">
-            <span>Venue</span><strong id="modalVenue"></strong>
-        </div>
-
-        <div class="detail-row">
-            <span>Location</span><strong id="modalLocation"></strong>
-        </div>
-
-        <div class="detail-row">
-            <span>Ticket price</span><strong id="modalPrice"></strong>
-        </div>
-
-        <div class="detail-row">
-            <span>Status</span><strong id="modalStatus"></strong>
-        </div>
-
-        <div class="modal-actions">
-            <button class="secondary-button" id="modalStatusButton">
-                Change Status
-            </button>
-
-            <button class="primary-button" id="modalEditButton">
-                Edit Event
+            <button type="button"
+                    onclick="closeEventModal()"
+                    aria-label="Close modal"
+                    style="border:0; background:#EEF5FA; color:#102A43;
+                           border-radius:9px; width:36px; height:36px;
+                           font-size:20px;">
+                &times;
             </button>
         </div>
-    </section>
-</div>
 
+        <form id="edit-event-form" method="POST" class="module-form">
 
-{{-- ==================================================
-     CREATE / EDIT EVENT MODAL
-================================================== --}}
-<div class="modal-overlay" id="formModal" hidden>
-    <section class="modal-card" role="dialog"
-             aria-modal="true" aria-labelledby="formModalTitle">
+            @csrf
+            @method('PUT')
 
-        <div class="modal-heading">
-            <div>
-                <p class="eyebrow">EVENT MANAGEMENT</p>
-                <h2 id="formModalTitle">Create Event</h2>
+            <div class="form-group full-width">
+                <label for="modal_event_name">Event Name *</label>
+                <input type="text" id="modal_event_name"
+                       name="event_name" required>
             </div>
 
-            <button class="close-button" id="closeFormModal"
-                    aria-label="Close">&times;</button>
-        </div>
+            <div class="form-group full-width">
+                <label for="modal_description">Description</label>
+                <textarea id="modal_description"
+                          name="description"></textarea>
+            </div>
 
-        <form id="eventForm">
+            <div class="form-group">
+                <label for="modal_category">Category</label>
+                <select id="modal_category" name="category">
+                    <option value="">Select category</option>
+                    <option value="Conference">Conference</option>
+                    <option value="Workshop">Workshop</option>
+                    <option value="Concert">Concert</option>
+                    <option value="Seminar">Seminar</option>
+                    <option value="Sports">Sports</option>
+                    <option value="Exhibition">Exhibition</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
 
-            <label for="formTitle">Event Name</label>
-            <input type="text" id="formTitle" required maxlength="120"
-                   placeholder="Enter event name">
+            <div class="form-group">
+                <label for="modal_venue_id">Venue *</label>
+                <select id="modal_venue_id" name="venue_id" required>
+                    <option value="">Select venue</option>
 
-            <label for="formCategory">Category</label>
-            <select id="formCategory" required>
-                <option value="Music">Music</option>
-                <option value="Technology">Technology</option>
-                <option value="Business">Business</option>
-                <option value="Arts">Arts</option>
-                <option value="Lifestyle">Lifestyle</option>
-            </select>
+                    @foreach ($venues ?? [] as $venue)
+                        <option value="{{ $venue->id }}">
+                            {{ $venue->venue_name }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
 
-            <label for="formDate">Event Date</label>
-            <input type="date" id="formDate" required>
+            <div class="form-group">
+                <label for="modal_event_date">Event Date *</label>
+                <input type="date" id="modal_event_date"
+                       name="event_date" required>
+            </div>
 
-            <label for="formTime">Event Time</label>
-            <input type="time" id="formTime" required>
+            <div class="form-group">
+                <label for="modal_ticket_price">Ticket Price (RM) *</label>
+                <input type="number" id="modal_ticket_price"
+                       name="ticket_price" min="0" step="0.01" required>
+            </div>
 
-            <label for="formVenue">Venue</label>
-            <input type="text" id="formVenue" required maxlength="120"
-                   placeholder="Enter venue name">
+            <div class="form-group">
+                <label for="modal_start_time">Start Time *</label>
+                <input type="time" id="modal_start_time"
+                       name="start_time" required>
+            </div>
 
-            <label for="formLocation">Location</label>
-            <input type="text" id="formLocation" required maxlength="120"
-                   placeholder="Enter city or location">
+            <div class="form-group">
+                <label for="modal_end_time">End Time *</label>
+                <input type="time" id="modal_end_time"
+                       name="end_time" required>
+            </div>
 
-            <label for="formPrice">Ticket Price (RM)</label>
-            <input type="number" id="formPrice" required min="0"
-                   max="100000" step="0.01" value="0">
+            <div class="form-group">
+                <label for="modal_total_tickets">Total Tickets *</label>
+                <input type="number" id="modal_total_tickets"
+                       name="total_tickets" min="1" required>
+            </div>
 
-            <label for="formDescription">Description</label>
-            <textarea id="formDescription" required maxlength="1000"
-                      rows="3"
-                      placeholder="Describe your event"></textarea>
+            <div class="form-group">
+                <label for="modal_status">Event Status *</label>
+                <select id="modal_status" name="status" required>
+                    <option value="draft">Draft</option>
+                    <option value="published">Published</option>
+                    <option value="cancelled">Cancelled</option>
+                </select>
+            </div>
 
-            <label for="formStatus">Publication Status</label>
-            <select id="formStatus">
-                <option value="Draft">Draft</option>
-                <option value="Published">Published</option>
-            </select>
+            <div class="form-group full-width"
+                 style="display:flex; flex-direction:row;
+                        justify-content:flex-end; gap:10px;">
 
-            <div class="modal-actions">
-                <button type="button" class="secondary-button"
-                        id="cancelEventForm">Cancel</button>
+                <button type="button" class="secondary-btn"
+                        onclick="closeEventModal()">
+                    Close
+                </button>
 
-                <button type="submit" class="primary-button">
+                <button type="submit" id="save-event-button"
+                        class="primary-btn">
+                    Save Changes
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+      
+{{-- CREATE EVENT --}}
+<section class="module-page" id="page-create-event">
+
+    <div class="module-heading">
+        <h2>Create Event</h2>
+        <p>Fill in the details to prepare a new event.</p>
+    </div>
+
+    <div class="module-card">
+
+        <h3>Event Information</h3>
+
+        <form id="create-event-form"
+              class="module-form"
+              action="{{ route('organiser.manage-events.store') }}"
+              method="POST">
+
+            @csrf
+
+            <div class="form-group full-width">
+                <label for="event_name">Event Name *</label>
+                <input type="text"
+                       id="event_name"
+                       name="event_name"
+                       value="{{ old('event_name') }}"
+                       placeholder="Enter event name"
+                       required>
+            </div>
+
+            <div class="form-group full-width">
+                <label for="event_description">Description *</label>
+                <textarea id="event_description"
+                          name="description"
+                          placeholder="Describe your event"
+                          required>{{ old('description') }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="event_category">Category *</label>
+                <select id="event_category"
+                        name="category"
+                        required>
+                    <option value="">Select category</option>
+                    <option value="Conference" @selected(old('category') === 'Conference')>Conference</option>
+                    <option value="Workshop" @selected(old('category') === 'Workshop')>Workshop</option>
+                    <option value="Concert" @selected(old('category') === 'Concert')>Concert</option>
+                    <option value="Seminar" @selected(old('category') === 'Seminar')>Seminar</option>
+                    <option value="Sports" @selected(old('category') === 'Sports')>Sports</option>
+                    <option value="Exhibition" @selected(old('category') === 'Exhibition')>Exhibition</option>
+                    <option value="Other" @selected(old('category') === 'Other')>Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="venue_id">Venue *</label>
+                <select id="venue_id" name="venue_id" required>
+                    <option value="">Select venue</option>
+                    @foreach ($venues ?? [] as $venue)
+                        <option value="{{ $venue->id }}"
+                            @selected((string) old('venue_id') === (string) $venue->id)>
+                            {{ $venue->venue_name }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="event_date">Event Date *</label>
+                <input type="date"
+                       id="event_date"
+                       name="event_date"
+                       value="{{ old('event_date') }}"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="ticket_price">Ticket Price (RM) *</label>
+                <input type="number"
+                       id="ticket_price"
+                       name="ticket_price"
+                       min="0"
+                       step="0.01"
+                       value="{{ old('ticket_price') }}"
+                       placeholder="0.00"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="start_time">Start Time *</label>
+                <input type="time"
+                       id="start_time"
+                       name="start_time"
+                       value="{{ old('start_time') }}"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="end_time">End Time *</label>
+                <input type="time"
+                       id="end_time"
+                       name="end_time"
+                       value="{{ old('end_time') }}"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="total_tickets">Total Tickets *</label>
+                <input type="number"
+                       id="total_tickets"
+                       name="total_tickets"
+                       min="1"
+                       value="{{ old('total_tickets') }}"
+                       placeholder="e.g. 100"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="status">Event Status *</label>
+                <select id="status" name="status" required>
+                    <option value="draft" @selected(old('status', 'draft') === 'draft')>Draft</option>
+                    <option value="published" @selected(old('status') === 'published')>Published</option>
+                    <option value="cancelled" @selected(old('status') === 'cancelled')>Cancelled</option>
+                </select>
+            </div>
+
+            <div class="form-group full-width">
+                <button type="submit" class="primary-btn">
                     Save Event
                 </button>
             </div>
 
         </form>
-    </section>
+
+        <div id="event-form-message"
+             class="form-message"
+             role="status"></div>
+
+        @if ($errors->any())
+            <div class="form-message" role="alert">
+                <strong>Please check the following:</strong>
+                <ul>
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        @if (session('success'))
+            <div class="form-message" role="status">
+                {{ session('success') }}
+            </div>
+        @endif
+
+    </div>
+
+</section>
+
+
+        {{-- BOOKINGS AND TICKETS --}}
+        <section class="module-page" id="page-bookings">
+
+            <div class="module-heading">
+                <h2>Bookings &amp; Tickets</h2>
+                <p>Review customer bookings and ticket information.</p>
+            </div>
+
+            <div class="module-card">
+
+                <h3>Booking Records</h3>
+
+                <div class="table-wrap">
+                    <table class="module-table">
+
+                        <thead>
+                            <tr>
+                                <th>Booking ID</th>
+                                <th>Customer</th>
+                                <th>Event</th>
+                                <th>Quantity</th>
+                                <th>Booking Status</th>
+                            </tr>
+                        </thead>
+
+
+<tbody id="bookings-table">
+    @forelse ($bookings as $booking)
+        <tr>
+            <td>
+                <strong>
+                    {{ $booking->booking_reference ?: 'BKG-' . $booking->id }}
+                </strong>
+            </td>
+
+            <td>
+                <div>
+                    <strong>
+                        {{ $booking->customer_name ?? 'Unknown Customer' }}
+                    </strong>
+
+                    <br>
+
+                    <small>
+                        {{ $booking->customer_email ?? 'No email available' }}
+                    </small>
+                </div>
+            </td>
+
+            <td>
+                {{ $booking->event_name }}
+            </td>
+
+            <td>
+                {{ $booking->quantity }}
+            </td>
+
+            <td>
+                <span class="status-badge">
+                    {{ ucfirst($booking->booking_status) }}
+                </span>
+            </td>
+        </tr>
+    @empty
+        <tr>
+            <td colspan="5">
+                <div class="empty-state">
+                    <strong>No bookings found</strong>
+                    <p>
+                        Customer bookings will appear here
+                        when a booking record is available.
+                    </p>
+                </div>
+            </td>
+        </tr>
+    @endforelse
+</tbody>
+
+                    </table>
+                </div>
+
+            </div>
+
+        </section>
+
+        {{-- REPORTS AND PROFILE --}}
+        <section class="module-page" id="page-reports-profile">
+
+            <div class="module-heading">
+                <h2>Reports &amp; Profile</h2>
+                <p>Review event performance and organiser information.</p>
+            </div>
+
+            <div class="module-grid">
+
+                {{-- PERFORMANCE REPORT --}}
+                <div class="module-card">
+
+                    <h3>Event Performance</h3>
+
+                    <div class="report-item">
+                        <strong>Total Events</strong>
+                        <span id="report-total-events"> {{ number_format($totalEvents) }} 
+                        {{ $totalEvents == 1 ? 'event' : 'events' }}
+
+</span>
+                    </div>
+
+                    <div class="report-item">
+                        <strong>Tickets Sold</strong>
+                        <span id="report-tickets-sold"> {{ number_format($ticketsSold) }}
+            {{ $ticketsSold == 1 ? 'ticket' : 'tickets' }}</span>
+                    </div>
+
+                    <div class="report-item">
+                        <strong>Total Revenue</strong>
+                        <span id="report-revenue">RM{{ number_format($totalRevenue, 2) }} </span>
+                    </div>
+
+                    <p style="font-size:12px; color:var(--muted); line-height:1.7; margin-top:16px;">
+                        Report figures will update after API integration.
+                    </p>
+
+                </div>
+
+                {{-- ORGANISER PROFILE --}}
+                <div class="module-card">
+
+                    <h3>Organiser Profile</h3>
+
+                    <div style="display:flex; align-items:center; gap:16px; margin-bottom:24px;">
+
+                        <div class="profile-avatar">
+                            {{ strtoupper(substr(auth()->user()->name ?? 'O', 0, 1)) }}
+                        </div>
+
+                        <div>
+                            <strong style="color:var(--navy); display:block; margin-bottom:6px;">
+                                {{ auth()->user()->name ?? 'Organiser' }}
+                            </strong>
+
+                            <span style="font-size:12px; color:var(--muted);">
+                                Organiser Account
+                            </span>
+                        </div>
+
+                    </div>
+
+                    <div class="report-item">
+                        <strong>Name</strong>
+                        <span>{{ auth()->user()->name ?? 'Not available' }}</span>
+                    </div>
+
+                    <div class="report-item">
+                        <strong>Email</strong>
+                        <span>{{ auth()->user()->email ?? 'Not available' }}</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        {{-- FOOTER --}}
+        <footer class="page-footer">
+            <span>© {{ date('Y') }} AEvent. All rights reserved.</span>
+            <span>Organiser Workspace</span>
+        </footer>
+
+    </main>
+
 </div>
 
-
 <script>
-document.addEventListener('DOMContentLoaded', function () {
+    /* PAGE NAVIGATION */
 
-    /*
-     * FRONTEND DEMO DATA ONLY.
-     * No database or API connection is configured.
-     */
-
-    let events = [
-        {
-            id: 1,
-            title: 'Digital Innovation Summit',
-            category: 'Technology',
-            date: '2026-10-18',
-            time: '09:00',
-            venue: 'Main Convention Hall',
-            location: 'Kuala Lumpur',
-            price: 120,
-            description: 'Discover digital innovation, emerging technologies and ideas from industry speakers.',
-            color: 'tech',
-            status: 'Published'
-        },
-        {
-            id: 2,
-            title: 'Creative Minds Workshop',
-            category: 'Arts',
-            date: '2026-10-24',
-            time: '10:00',
-            venue: 'Innovation Studio',
-            location: 'Petaling Jaya',
-            price: 60,
-            description: 'An interactive workshop for exploring creativity, design and new ideas.',
-            color: 'arts',
-            status: 'Published'
-        },
-        {
-            id: 3,
-            title: 'Future Leaders Forum',
-            category: 'Business',
-            date: '2026-11-02',
-            time: '09:30',
-            venue: 'Conference Room A',
-            location: 'Shah Alam',
-            price: 80,
-            description: 'A professional forum focusing on leadership, collaboration and business development.',
-            color: 'business',
-            status: 'Draft'
-        },
-        {
-            id: 4,
-            title: 'Midnight Music Festival',
-            category: 'Music',
-            date: '2026-11-14',
-            time: '19:00',
-            venue: 'City Arena',
-            location: 'Kuala Lumpur',
-            price: 80,
-            description: 'An evening of live music, performances and festival experiences.',
-            color: 'music',
-            status: 'Published'
-        },
-        {
-            id: 5,
-            title: 'Mindful Living Workshop',
-            category: 'Lifestyle',
-            date: '2026-12-19',
-            time: '14:00',
-            venue: 'Green Community Studio',
-            location: 'Putrajaya',
-            price: 35,
-            description: 'A lifestyle workshop exploring mindful habits and everyday wellbeing.',
-            color: 'life',
-            status: 'Published'
-        }
-    ];
-
-    let bookings = [
-        { id: 101, eventId: 1, customer: 'Customer 01', tickets: 2, status: 'Pending' },
-        { id: 102, eventId: 2, customer: 'Customer 02', tickets: 1, status: 'Confirmed' },
-        { id: 103, eventId: 4, customer: 'Customer 03', tickets: 3, status: 'Pending' },
-        { id: 104, eventId: 1, customer: 'Customer 04', tickets: 2, status: 'Confirmed' },
-        { id: 105, eventId: 3, customer: 'Customer 05', tickets: 1, status: 'Cancelled' }
-    ];
-
-    const initialBookingCount = 128;
-    let editingEventId = null;
-    let selectedEventId = null;
-    let activeCategory = 'All';
-    let activeBookingFilter = 'All';
-
-    const $ = id => document.getElementById(id);
-
-    function escapeHTML(value) {
-        return String(value ?? '').replace(/[&<>"']/g, char => ({
-            '&': '&amp;',
-            '<': '&lt;',
-            '>': '&gt;',
-            '"': '&quot;',
-            "'": '&#39;'
-        })[char]);
-    }
-
-    function formatDate(date) {
-        if (!date) return 'Not specified';
-
-        return new Date(date + 'T12:00:00').toLocaleDateString('en-MY', {
-            day: 'numeric',
-            month: 'short',
-            year: 'numeric'
+    function showPage(page) {
+        document.querySelectorAll('.module-page').forEach(section => {
+            section.classList.remove('active');
         });
-    }
 
-    function formatTime(time) {
-        if (!time) return 'Not specified';
+        const selectedPage = document.getElementById('page-' + page);
 
-        const parts = time.split(':');
-        const date = new Date();
-        date.setHours(Number(parts[0]), Number(parts[1] || 0), 0, 0);
-
-        return date.toLocaleTimeString('en-MY', {
-            hour: 'numeric',
-            minute: '2-digit',
-            hour12: true
-        });
-    }
-
-    function money(price) {
-        return 'RM ' + Number(price || 0).toFixed(2);
-    }
-
-    function getEvent(id) {
-        return events.find(event => event.id === Number(id));
-    }
-
-    function getVenueCount() {
-        return new Set(events.map(event => event.venue.trim().toLowerCase())).size;
-    }
-
-    function goToPage(page) {
-        const section = $(page);
-
-        if (!section || !section.classList.contains('page-section')) {
+        if (selectedPage) {
+            selectedPage.classList.add('active');
+        } else {
             return;
         }
 
-        document.querySelectorAll('.page-section').forEach(item => {
-            item.hidden = item.id !== page;
-        });
-
-        document.querySelectorAll('.nav-link').forEach(link => {
+        document.querySelectorAll('.navigation .nav-link').forEach(link => {
             link.classList.toggle('active', link.dataset.page === page);
         });
 
-        const titles = {
+        const pageTitles = {
+            dashboard: 'Organiser Dashboard',
+            'my-events': 'My Events',
+            'create-event': 'Create Event',
+            bookings: 'Bookings & Tickets',
+            'reports-profile': 'Reports & Profile'
+        };
+
+        const titleElement = document.getElementById('page-title');
+
+        if (titleElement) {
+            titleElement.textContent = pageTitles[page] || 'Organiser Dashboard';
+        }
+
+        const pageNames = {
             dashboard: 'Dashboard',
-            events: 'My Events',
-            venues: 'Venues',
-            bookings: 'Bookings',
-            profile: 'My Profile'
+            'my-events': 'My Events',
+            'create-event': 'Create Event',
+            bookings: 'Bookings & Tickets',
+            'reports-profile': 'Reports & Profile'
         };
 
-        $('pageTitle').textContent = titles[page] || 'Dashboard';
+        const breadcrumb = document.querySelector('.breadcrumb');
 
-        if (page === 'dashboard') renderDashboard();
-        if (page === 'events') renderEvents();
-        if (page === 'venues') renderVenues();
-        if (page === 'bookings') renderBookings();
-
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function eventCard(event) {
-        return `
-            <article class="event-card">
-
-                <div class="event-art ${escapeHTML(event.color)}">
-                    <span class="art-label">${escapeHTML(event.category)}</span>
-
-                    <span class="save-button" aria-hidden="true">
-                        ${event.status === 'Published' ? '✓' : '✎'}
-                    </span>
-
-                    <div class="art-letter">
-                        ${escapeHTML(event.category.charAt(0))}
-                    </div>
-                </div>
-
-                <div class="event-card-content">
-
-                    <p class="event-date">
-                        ${escapeHTML(formatDate(event.date))}
-                    </p>
-
-                    <h3>${escapeHTML(event.title)}</h3>
-
-                    <p class="event-location">
-                        ⌖ ${escapeHTML(event.venue)}
-                    </p>
-
-                    <p class="event-location">
-                        ${escapeHTML(event.location)}
-                    </p>
-
-                    <div class="event-card-bottom">
-                        <strong>${escapeHTML(money(event.price))}</strong>
-
-                        <button class="small-button"
-                                data-action="details"
-                                data-id="${event.id}">
-                            Manage
-                        </button>
-                    </div>
-
-                    <p style="margin-top:12px">
-                        <span class="booking-status ${
-                            event.status === 'Published' ? 'confirmed' : 'pending'
-                        }">
-                            ${escapeHTML(event.status)}
-                        </span>
-                    </p>
-
-                </div>
-            </article>
-        `;
-    }
-
-    function renderDashboard() {
-        const publishedEvents = events.filter(event =>
-            event.status === 'Published'
-        );
-
-        $('dashEventCount').textContent = events.length;
-        $('dashBookingCount').textContent =
-            initialBookingCount + Math.max(0, bookings.length - 5);
-        $('dashVenueCount').textContent = getVenueCount();
-        $('dashPendingCount').textContent =
-            bookings.filter(booking => booking.status === 'Pending').length;
-
-        const upcoming = [...publishedEvents]
-            .sort((a, b) => a.date.localeCompare(b.date))
-            .slice(0, 3);
-
-        $('featuredEvents').innerHTML = upcoming.length
-            ? upcoming.map(eventCard).join('')
-            : '<p>No published events available.</p>';
-
-        const recentBookings = [...bookings].slice(-3).reverse();
-
-        renderBookingCards($('dashboardBookings'), recentBookings);
-    }
-
-    function renderEvents() {
-        const keyword = $('eventSearch').value.trim().toLowerCase();
-
-        const filtered = events.filter(event => {
-            const matchesKeyword = [
-                event.title,
-                event.location,
-                event.venue,
-                event.category
-            ].some(value => value.toLowerCase().includes(keyword));
-
-            const matchesCategory =
-                activeCategory === 'All' ||
-                event.category === activeCategory;
-
-            return matchesKeyword && matchesCategory;
-        });
-
-        $('allEvents').innerHTML = filtered.map(eventCard).join('');
-        $('allEvents').hidden = filtered.length === 0;
-        $('eventEmpty').hidden = filtered.length > 0;
-    }
-
-    function renderVenues() {
-        const keyword = $('venueSearch').value.trim().toLowerCase();
-        const unique = new Map();
-
-        events.forEach(event => {
-            const key = event.venue.trim().toLowerCase();
-
-            if (!unique.has(key)) {
-                unique.set(key, {
-                    name: event.venue,
-                    location: event.location,
-                    events: []
-                });
-            }
-
-            unique.get(key).events.push(event);
-        });
-
-        const venues = [...unique.values()].filter(venue =>
-            venue.name.toLowerCase().includes(keyword) ||
-            venue.location.toLowerCase().includes(keyword)
-        );
-
-        $('venueGrid').innerHTML = venues.map(venue => `
-            <article class="venue-card">
-                <div class="venue-icon">⌖</div>
-
-                <p class="eyebrow">EVENT VENUE</p>
-
-                <h3>${escapeHTML(venue.name)}</h3>
-
-                <p class="event-location">
-                    ${escapeHTML(venue.location)}
-                </p>
-
-                <p class="venue-description">
-                    ${venue.events.length} associated event(s)
-                </p>
-
-                <button class="small-button"
-                        data-action="venue-events"
-                        data-venue="${escapeHTML(venue.name)}">
-                    View Events
-                </button>
-            </article>
-        `).join('');
-
-        $('venueGrid').hidden = venues.length === 0;
-        $('venueEmpty').hidden = venues.length > 0;
-    }
-
-    function renderBookingCards(target, list) {
-        if (!list.length) {
-            target.innerHTML = '';
-            return;
+        if (breadcrumb) {
+            breadcrumb.textContent = 'AEvent / Organiser / ' + pageNames[page];
         }
-
-        target.innerHTML = list.map(booking => {
-            const event = getEvent(booking.eventId);
-
-            if (!event) return '';
-
-            return `
-                <article class="booking-card">
-
-                    <div class="booking-date">
-                        <strong>
-                            ${escapeHTML(
-                                new Date(event.date + 'T12:00:00')
-                                    .toLocaleDateString('en-MY', { day: '2-digit' })
-                            )}
-                        </strong>
-
-                        <span>
-                            ${escapeHTML(
-                                new Date(event.date + 'T12:00:00')
-                                    .toLocaleDateString('en-MY', { month: 'short' })
-                            )}
-                        </span>
-                    </div>
-
-                    <div class="booking-info">
-                        <h3>${escapeHTML(event.title)}</h3>
-
-                        <p>${escapeHTML(event.venue)}</p>
-
-                        <p>
-                            ${escapeHTML(booking.customer || 'Customer')}
-                            · ${booking.tickets} ticket(s)
-                        </p>
-
-                        <p>
-                            Total: ${escapeHTML(money(event.price * booking.tickets))}
-                        </p>
-                    </div>
-
-                    <div class="booking-actions">
-
-                        <span class="booking-status ${
-                            booking.status.toLowerCase()
-                        }">
-                            ${escapeHTML(booking.status)}
-                        </span>
-
-                        ${booking.status === 'Pending' ? `
-                            <button class="small-button"
-                                    data-action="approve-booking"
-                                    data-id="${booking.id}">
-                                Approve
-                            </button>
-
-                            <button class="small-button cancel-button"
-                                    data-action="cancel-booking"
-                                    data-id="${booking.id}">
-                                Reject
-                            </button>
-                        ` : ''}
-
-                    </div>
-
-                </article>
-            `;
-        }).join('');
     }
 
-    function renderBookings() {
-        const filtered = bookings.filter(booking =>
-            activeBookingFilter === 'All' ||
-            booking.status === activeBookingFilter
-        );
+    /* SIDEBAR CLICK EVENTS */
 
-        renderBookingCards($('allBookings'), filtered);
-
-        $('allBookings').hidden = filtered.length === 0;
-        $('bookingEmpty').hidden = filtered.length > 0;
-    }
-
-    function openEventModal(id) {
-        const event = getEvent(id);
-        if (!event) return;
-
-        selectedEventId = event.id;
-
-        $('modalEventTitle').textContent = event.title;
-        $('modalCategory').textContent = event.category;
-        $('modalDescription').textContent = event.description;
-        $('modalDate').textContent = formatDate(event.date);
-        $('modalTime').textContent = formatTime(event.time);
-        $('modalVenue').textContent = event.venue;
-        $('modalLocation').textContent = event.location;
-        $('modalPrice').textContent = money(event.price);
-        $('modalStatus').textContent = event.status;
-
-        $('eventModal').hidden = false;
-    }
-
-    function closeEventModal() {
-        $('eventModal').hidden = true;
-        selectedEventId = null;
-    }
-
-    function openEventForm(id = null) {
-        editingEventId = id;
-        $('eventForm').reset();
-
-        if (id !== null) {
-            const event = getEvent(id);
-            if (!event) return;
-
-            $('formModalTitle').textContent = 'Edit Event';
-            $('formTitle').value = event.title;
-            $('formCategory').value = event.category;
-            $('formDate').value = event.date;
-            $('formTime').value = event.time;
-            $('formVenue').value = event.venue;
-            $('formLocation').value = event.location;
-            $('formPrice').value = event.price;
-            $('formDescription').value = event.description;
-            $('formStatus').value = event.status;
-        } else {
-            $('formModalTitle').textContent = 'Create Event';
-            $('formStatus').value = 'Draft';
-        }
-
-        $('formModal').hidden = false;
-    }
-
-    function closeEventForm() {
-        $('formModal').hidden = true;
-        editingEventId = null;
-    }
-
-    function saveEvent(event) {
-        event.preventDefault();
-
-        const title = $('formTitle').value.trim();
-        const venue = $('formVenue').value.trim();
-        const location = $('formLocation').value.trim();
-        const date = $('formDate').value;
-        const time = $('formTime').value;
-        const price = Number($('formPrice').value);
-
-        if (!title || !venue || !location || !date || !time) {
-            alert('Please complete all required fields.');
-            return;
-        }
-
-        if (!Number.isFinite(price) || price < 0) {
-            alert('Please enter a valid ticket price.');
-            return;
-        }
-
-        const category = $('formCategory').value;
-        const colorMap = {
-            Music: 'music',
-            Technology: 'tech',
-            Business: 'business',
-            Arts: 'arts',
-            Lifestyle: 'life'
-        };
-
-        const record = {
-            id: editingEventId ?? Date.now(),
-            title,
-            category,
-            date,
-            time,
-            venue,
-            location,
-            price,
-            description: $('formDescription').value.trim(),
-            color: colorMap[category] || 'tech',
-            status: $('formStatus').value
-        };
-
-        if (editingEventId !== null) {
-            events = events.map(item =>
-                item.id === editingEventId ? record : item
-            );
-        } else {
-            events.push(record);
-        }
-
-        closeEventForm();
-        renderDashboard();
-        renderEvents();
-        renderVenues();
-
-        alert(editingEventId === null
-            ? 'Demo event created successfully.'
-            : 'Demo event updated successfully.');
-    }
-
-    function changeEventStatus() {
-        const event = getEvent(selectedEventId);
-        if (!event) return;
-
-        event.status = event.status === 'Published'
-            ? 'Draft'
-            : 'Published';
-
-        $('modalStatus').textContent = event.status;
-
-        closeEventModal();
-        renderDashboard();
-        renderEvents();
-        renderVenues();
-    }
-
-    function changeBookingStatus(id, status) {
-        const booking = bookings.find(item => item.id === Number(id));
-        if (!booking || booking.status !== 'Pending') return;
-
-        booking.status = status;
-
-        renderBookings();
-        renderDashboard();
-    }
-
-
-    // SIDEBAR NAVIGATION
-    document.querySelectorAll('.nav-link').forEach(link => {
-        link.addEventListener('click', function (event) {
+    document.querySelectorAll('.navigation .nav-link').forEach(link => {
+        link.addEventListener('click', function(event) {
             event.preventDefault();
-            goToPage(this.dataset.page);
+            showPage(this.dataset.page);
         });
     });
 
+const createEventForm = document.getElementById('create-event-form');
 
-    // DASHBOARD SHORTCUTS
-    document.querySelectorAll('[data-go]').forEach(button => {
-        button.addEventListener('click', function () {
-            goToPage(this.dataset.go);
-        });
-    });
+if (createEventForm) {
+    createEventForm.addEventListener('submit', function(event) {
+        const message = document.getElementById('event-form-message');
+        const startTime = document.getElementById('start_time').value;
+        const endTime = document.getElementById('end_time').value;
+        const eventDate = document.getElementById('event_date').value;
 
+        const today = new Date();
+        const localToday = [
+            today.getFullYear(),
+            String(today.getMonth() + 1).padStart(2, '0'),
+            String(today.getDate()).padStart(2, '0')
+        ].join('-');
 
-    // EVENT SEARCH
-    $('eventSearch').addEventListener('input', renderEvents);
-
-    $('categoryFilter').addEventListener('change', function () {
-        activeCategory = this.value;
-
-        document.querySelectorAll('[data-category]').forEach(button => {
-            button.classList.toggle(
-                'active',
-                button.dataset.category === activeCategory
-            );
-        });
-
-        renderEvents();
-    });
-
-    document.querySelectorAll('[data-category]').forEach(button => {
-        button.addEventListener('click', function () {
-            activeCategory = this.dataset.category;
-            $('categoryFilter').value = activeCategory;
-
-            document.querySelectorAll('[data-category]').forEach(item => {
-                item.classList.toggle('active', item === button);
-            });
-
-            renderEvents();
-        });
-    });
-
-
-    // VENUE SEARCH
-    $('venueSearch').addEventListener('input', renderVenues);
-
-
-    // BOOKING FILTERS
-    document.querySelectorAll('[data-booking-filter]').forEach(button => {
-        button.addEventListener('click', function () {
-            activeBookingFilter = this.dataset.bookingFilter;
-
-            document.querySelectorAll('[data-booking-filter]').forEach(item => {
-                item.classList.toggle('active', item === button);
-            });
-
-            renderBookings();
-        });
-    });
-
-
-    // CREATE EVENT
-    $('showCreateEvent').addEventListener('click', () => openEventForm());
-
-    $('eventForm').addEventListener('submit', saveEvent);
-
-    $('closeFormModal').addEventListener('click', closeEventForm);
-
-    $('cancelEventForm').addEventListener('click', closeEventForm);
-
-
-    // EVENT AND BOOKING ACTIONS
-    document.addEventListener('click', function (event) {
-        const button = event.target.closest('button[data-action]');
-        if (!button) return;
-
-        const id = Number(button.dataset.id);
-        const action = button.dataset.action;
-
-        if (action === 'details') {
-            openEventModal(id);
-        }
-
-        if (action === 'approve-booking') {
-            if (confirm('Approve this demo booking?')) {
-                changeBookingStatus(id, 'Confirmed');
-            }
-        }
-
-        if (action === 'cancel-booking') {
-            if (confirm('Reject this demo booking?')) {
-                changeBookingStatus(id, 'Cancelled');
-            }
-        }
-
-        if (action === 'venue-events') {
-            const venue = button.dataset.venue;
-
-            $('eventSearch').value = venue;
-            activeCategory = 'All';
-            $('categoryFilter').value = 'All';
-
-            document.querySelectorAll('[data-category]').forEach(item => {
-                item.classList.toggle('active', item.dataset.category === 'All');
-            });
-
-            goToPage('events');
-            renderEvents();
-        }
-    });
-
-
-    // EVENT DETAILS ACTIONS
-    $('closeEventModal').addEventListener('click', closeEventModal);
-
-    $('eventModal').addEventListener('click', function (event) {
-        if (event.target === this) closeEventModal();
-    });
-
-    $('modalStatusButton').addEventListener('click', changeEventStatus);
-
-    $('modalEditButton').addEventListener('click', function () {
-        const id = selectedEventId;
-        closeEventModal();
-
-        if (id !== null) openEventForm(id);
-    });
-
-
-    // PROFILE FORM
-    $('profileForm').addEventListener('submit', function (event) {
-        event.preventDefault();
-
-        const name = $('profileName').value.trim();
-
-        if (!name) {
-            alert('Please enter your name.');
+        if (eventDate < localToday) {
+            event.preventDefault();
+            message.style.display = 'block';
+            message.textContent =
+                'Please select today or a future date for your event.';
             return;
         }
 
-        $('profileDisplayName').textContent = name;
-        document.querySelector('.admin-info strong').textContent = name;
-
-        alert('Demo profile updated for this page session.');
-    });
-
-
-    // CLOSE MODALS WITH ESCAPE
-    document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape') {
-            closeEventModal();
-            closeEventForm();
+        if (endTime <= startTime) {
+            event.preventDefault();
+            message.style.display = 'block';
+            message.textContent =
+                'Please select an end time later than the start time.';
+            return;
         }
+
+        // Valid form: allow normal POST submission to Laravel.
     });
+}
 
-
-    // INITIAL RENDER
-    renderDashboard();
-    renderEvents();
-    renderVenues();
-    renderBookings();
-
-});
 </script>
 
 </body>

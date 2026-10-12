@@ -10,12 +10,28 @@ use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
+    
     // GET /api/users
-    public function index()
+    public function index(Request $request)
     {
-        $users = User::query()
-            ->select('id', 'name', 'email', 'role', 'created_at')
-            ->paginate(10);
+        $perPage = min(
+            max((int) $request->query('per_page', 10), 1),
+            100
+        );
+
+      $query = User::query()
+    ->select('id', 'name', 'email', 'role', 'created_at');
+
+if ($request->filled('search')) {
+    $search = $request->query('search');
+
+    $query->where(function ($q) use ($search) {
+        $q->where('name', 'like', "%{$search}%")
+          ->orWhere('email', 'like', "%{$search}%");
+    });
+}
+
+$users = $query->paginate($perPage)->withQueryString();
 
         return response()->json([
             'success' => true,
@@ -101,7 +117,7 @@ class UserController extends Controller
             'role' => [
                 'sometimes',
                 'required',
-                Rule::in(['Administrator', 'Organiser', 'Customer'])
+                Rule::in(['administrator', 'organiser', 'customer'])
             ],
         ]);
 

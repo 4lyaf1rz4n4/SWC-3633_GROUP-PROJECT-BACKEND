@@ -122,7 +122,7 @@
                 <span>⌂</span> Venue Management
             </a>
 
-            <a href="{{ url('/bookings') }}" class="nav-link">
+            <a href="{{ route('admin.bookings') }}" class="nav-link">
                 <span>▤</span> Booking Management
             </a>
 
@@ -524,8 +524,8 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-    const tableBody = document.getElementById('userTableBody');
-    const rows = Array.from(tableBody.querySelectorAll('tr[data-id]'));
+const tableBody = document.getElementById('userTableBody');
+let rows = Array.from(tableBody.querySelectorAll('tr[data-id]'));
 
     const searchInput = document.getElementById('searchInput');
     const roleFilter = document.getElementById('roleFilter');
@@ -545,10 +545,163 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let currentViewId = null;
 
-    function getUserRow(id) {
-        return rows.find(row => row.dataset.id === String(id));
+function getUserRow(id) {
+    return rows.find(row => row.dataset.id === String(id));
+}
+
+async function loadUsers() {
+    try {
+        const response = await fetch('/api/users?per_page=100', {
+            method: 'GET',
+            credentials: 'same-origin',
+            headers: {
+                'Accept': 'application/json'
+            }
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || 'Failed to load users.');
+        }
+
+        const users = result.data.data;
+
+        tableBody.replaceChildren();
+
+        users.forEach(user => {
+            const row = document.createElement('tr');
+
+            row.dataset.id = user.id;
+            row.dataset.name = user.name;
+            row.dataset.email = user.email;
+            row.dataset.role = (user.role || '').toLowerCase();
+
+            const initials = user.name.trim()
+                .split(/\s+/)
+                .slice(0, 2)
+                .map(part => part.charAt(0).toUpperCase())
+                .join('');
+
+            const nameCell = document.createElement('td');
+            const wrapper = document.createElement('div');
+            wrapper.className = 'user-name';
+
+            const avatar = document.createElement('span');
+            avatar.className = 'user-avatar';
+            avatar.textContent = initials;
+
+            const details = document.createElement('div');
+
+            const name = document.createElement('strong');
+            name.textContent = user.name;
+
+            const idLabel = document.createElement('small');
+            idLabel.textContent = `User ID: ${user.id}`;
+
+            details.append(name, idLabel);
+            wrapper.append(avatar, details);
+            nameCell.appendChild(wrapper);
+
+            const emailCell = document.createElement('td');
+            emailCell.textContent = user.email;
+
+            const roleCell = document.createElement('td');
+            const badge = document.createElement('span');
+            badge.className = 'role-badge';
+            badge.textContent = user.role || 'unassigned';
+            roleCell.appendChild(badge);
+
+            const actionsCell = document.createElement('td');
+            const actions = document.createElement('div');
+            actions.className = 'action-buttons';
+
+            [
+                ['View', 'view', 'view-action'],
+                ['Edit', 'edit', 'edit-action']
+            ].forEach(([label, action, className]) => {
+                const button = document.createElement('button');
+
+                button.type = 'button';
+                button.className = `action-button ${className}`;
+                button.dataset.action = action;
+                button.dataset.id = user.id;
+                button.textContent = label;
+
+                actions.appendChild(button);
+            });
+
+            const deleteButton = document.createElement('button');
+
+            deleteButton.type = 'button';
+            deleteButton.className = 'action-button delete-action';
+            deleteButton.dataset.id = user.id;
+            deleteButton.textContent = 'Delete';
+
+            actions.appendChild(deleteButton);
+
+            actionsCell.appendChild(actions);
+            row.append(nameCell, emailCell, roleCell, actionsCell);
+
+            tableBody.appendChild(row);
+        });
+
+        rows = Array.from(
+            tableBody.querySelectorAll('tr[data-id]')
+        );
+
+        document.getElementById('totalUsers').textContent =
+            result.data.total;
+
+        filterUsers();
+
+    } catch (error) {
+        console.error('Failed to load users:', error);
+
+        alert(
+            error.message ||
+            'Unable to load users from the API.'
+        );
+    }
+}
+
+async function deleteUser(id) {
+    if (!confirm('Delete this user permanently?')) {
+        return;
     }
 
+    try {
+        const response = await fetch(
+            `/api/users/${encodeURIComponent(id)}`,
+            {
+                method: 'DELETE',
+                credentials: 'same-origin',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': @json(csrf_token())
+                }
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(
+                result.message || 'Unable to delete user.'
+            );
+        }
+
+        await loadUsers();
+
+        alert(result.message || 'User deleted successfully.');
+
+    } catch (error) {
+        console.error('Delete user error:', error);
+        alert(error.message || 'Unable to delete user.');
+    }
+}
+
+  
     function getUserData(row) {
         return {
             id: row.dataset.id,
@@ -713,7 +866,7 @@ document.addEventListener('DOMContentLoaded', () => {
     resetButton.addEventListener('click', () => {
         searchInput.value = '';
         roleFilter.value = 'all';
-        filterUsers();
+        loadUsers();
     });
 
     tableBody.addEventListener('click', event => {
@@ -725,6 +878,20 @@ document.addEventListener('DOMContentLoaded', () => {
         if (button.dataset.action === 'view') openViewModal(id);
         if (button.dataset.action === 'edit') openEditForm(id);
     });
+
+
+
+tableBody.addEventListener('click', event => {
+    const button = event.target.closest('.delete-action');
+
+    if (!button) return;
+
+    const id = button.dataset.id;
+
+    if (id) {
+        deleteUser(id);
+    }
+});
 
     document.getElementById('closeModalButton')
         .addEventListener('click', closeViewModal);
@@ -743,13 +910,73 @@ document.addEventListener('DOMContentLoaded', () => {
         if (event.target === viewModal) closeViewModal();
     });
 
-    userForm.addEventListener('submit', () => {
-        if (userIdInput.value && !userPasswordInput.value) {
-            userPasswordInput.disabled = true;
-        }
-    });
+ 
+userForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
 
-    filterUsers();
+    const isEditing = Boolean(userIdInput.value);
+
+    const payload = {
+        name: userNameInput.value.trim(),
+        email: userEmailInput.value.trim(),
+        role: userRoleInput.value
+    };
+
+    if (userPasswordInput.value) {
+        payload.password = userPasswordInput.value;
+    }
+
+    if (!isEditing && !payload.password) {
+        alert('Password is required for a new user.');
+        return;
+    }
+
+    const saveButton = document.getElementById('saveUserButton');
+    saveButton.disabled = true;
+    saveButton.textContent = isEditing ? 'Updating...' : 'Saving...';
+
+    try {
+        const url = isEditing
+            ? `/api/users/${encodeURIComponent(userIdInput.value)}`
+            : '/api/users';
+
+        const response = await fetch(url, {
+            method: isEditing ? 'PUT' : 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': @json(csrf_token())
+            },
+            body: JSON.stringify(payload)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            if (response.status === 422 && result.errors) {
+                const messages = Object.values(result.errors).flat();
+                throw new Error(messages.join('\n'));
+            }
+
+            throw new Error(result.message || 'Unable to save user.');
+        }
+
+        closeForm();
+        await loadUsers();
+
+        alert(result.message || 'User saved successfully.');
+
+    } catch (error) {
+        alert(error.message || 'An unexpected error occurred.');
+    } finally {
+        saveButton.disabled = false;
+        saveButton.textContent = isEditing ? 'Update User' : 'Save User';
+    }
+});
+
+
+    loadUsers();
 });
 </script>
 

@@ -22,9 +22,20 @@ class LoginController extends Controller
             ]);
         }
 
-        $request->session()->regenerate();
+    $request->session()->regenerate();
 
-        $user = Auth::user();
+$user = Auth::user();
+
+// Create an API token for the administrator.
+// Keep the plaintext token in the server-side session only.
+if (strtolower($user->role) === 'administrator') {
+    $token = $user->createToken('aevent-admin-users');
+
+    $request->session()->put(
+        'users_api_token',
+        $token->plainTextToken
+    );
+}
 
         // Redirect according to the user's existing role.
       

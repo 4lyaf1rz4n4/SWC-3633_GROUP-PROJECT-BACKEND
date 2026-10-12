@@ -183,14 +183,19 @@ a {
     background: var(--navy);
 }
 
+
 .sidebar-bottom {
     display: flex;
-    align-items: center;
+    flex-direction: column;
+    align-items: stretch;
     gap: 10px;
+    width: 100%;
     margin-top: auto;
-    padding: 16px 5px 3px;
+    padding: 26px 5px 20px;
     border-top: 1px solid var(--border);
+    flex-shrink: 0;
 }
+
 
 .admin-avatar,
 .topbar-avatar {
@@ -248,14 +253,16 @@ a {
     pointer-events: none;
 }
 
+
 .admin-profile {
     display: flex;
     align-items: center;
     gap: 12px;
+    width: 100%;
     padding: 12px;
     border-radius: 12px;
-    color: #fff;
-    cursor: pointer;
+    color: var(--navy);
+    cursor: default;
     transition: background 0.2s ease;
 }
 
@@ -1623,6 +1630,120 @@ a {
 
 .logout-icon {
     font-size: 18px;
+}
+
+
+/* =========================================================
+   SIDEBAR FIX — FULL HEIGHT
+   ========================================================= */
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+
+    height: 100vh;
+    min-height: 100vh;
+
+    display: flex;
+    flex-direction: column;
+
+    box-sizing: border-box;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+/* Admin profile stays horizontal at the bottom */
+.sidebar .sidebar-bottom {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+
+    width: 100%;
+    margin-top: auto;
+    padding: 16px 5px;
+
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+    box-sizing: border-box;
+}
+
+/* Admin avatar */
+.sidebar .admin-avatar {
+    width: 37px;
+    height: 37px;
+    flex-shrink: 0;
+}
+
+/* Admin information */
+.sidebar .admin-info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    gap: 4px;
+}
+
+.sidebar .admin-info strong {
+    color: var(--navy);
+    font-size: 11px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sidebar .admin-info span {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+/* Logout below profile */
+.sidebar .logout-form {
+    display: block;
+    flex-shrink: 0;
+    width: 100%;
+    margin-top: 0;
+    margin-bottom: 20px;
+}
+
+/* Logout button */
+.sidebar .sidebar-logout {
+    justify-content: flex-start;
+    width: 100%;
+    padding: 12px 14px;
+    background: var(--white);
+    color: #62768A;
+    border: 1px solid #D9E2EC;
+    font-size: 13px;
+}
+
+.sidebar .sidebar-logout:hover {
+    background: var(--pale-blue);
+    color: var(--navy);
+    border-color: var(--light-blue);
+}
+
+/* Tablet */
+@media (max-width: 760px) {
+    .sidebar .sidebar-bottom {
+        justify-content: center;
+        padding: 14px 0;
+    }
+
+    .sidebar .logout-form {
+        margin-bottom: 10px;
+    }
+
+    .sidebar .sidebar-logout {
+        justify-content: center;
+        padding: 11px 5px;
+    }
+
+    .sidebar .logout-label {
+        display: none;
+    }
 }
 
 

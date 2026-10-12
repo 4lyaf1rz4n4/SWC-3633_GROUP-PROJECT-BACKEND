@@ -1,11 +1,11 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>@yield('title', 'Organiser') | AEvent</title>
+    <title>@yield('title', 'Organiser Workspace') | AEvent</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,120 +14,160 @@
           rel="stylesheet">
 
     <link rel="stylesheet"
-          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+          href="{{ asset('css/organiser-workspace.css') }}">
 
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
-<link rel="stylesheet" href="{{ asset('css/organiser.css') }}?v=2">
+    @stack('styles')
 </head>
+
 <body>
 
-<div class="app-shell">
+<div class="app-layout">
 
-    <aside class="sidebar" id="sidebar">
-        <a href="{{ route('organiser.dashboard') }}" class="brand">
-            <span class="brand-icon"><i class="fa-solid fa-calendar-check"></i></span>
-            <span>AEvent<small>EVENT MANAGEMENT</small></span>
+    {{-- SIDEBAR --}}
+    <aside class="sidebar">
+
+        <a href="{{ url('/organiser') }}" class="brand">
+            <span class="brand-icon">A</span>
+            <span>AEvent</span>
         </a>
 
-        <div class="sidebar-label">WORKSPACE</div>
+        <p class="nav-label">WORKSPACE</p>
 
-        <nav class="sidebar-nav">
-            <a href="{{ route('organiser.dashboard') }}"
-               class="{{ request()->routeIs('organiser.dashboard') ? 'active' : '' }}">
-                <i class="fa-solid fa-chart-pie"></i>
-                <span>Dashboard</span>
+        <nav class="navigation">
+
+            <a href="{{ url('/organiser') }}"
+               class="nav-link {{ request()->is('organiser') ? 'active' : '' }}">
+                <span class="nav-icon">
+                    <i class="fa-solid fa-chart-pie"></i>
+                </span>
+                Dashboard
             </a>
 
-            <a href="{{ route('organiser.events') }}"
-               class="{{ request()->routeIs('organiser.events') ? 'active' : '' }}">
-                <i class="fa-regular fa-calendar"></i>
-                <span>Manage Events</span>
+            <a href="{{ url('/organiser/manage-events') }}"
+               class="nav-link {{ request()->is('organiser/manage-events*') || request()->is('organiser/events*') ? 'active' : '' }}">
+                <span class="nav-icon">
+                    <i class="fa-regular fa-calendar-days"></i>
+                </span>
+                Manage Events
             </a>
 
-            <a href="{{ route('organiser.venues') }}"
-               class="{{ request()->routeIs('organiser.venues') ? 'active' : '' }}">
-                <i class="fa-solid fa-location-dot"></i>
-                <span>Manage Venues</span>
+            <a href="{{ url('/organiser/venues') }}"
+               class="nav-link {{ request()->is('organiser/venues*') ? 'active' : '' }}">
+                <span class="nav-icon">
+                    <i class="fa-solid fa-building"></i>
+                </span>
+                Venues
             </a>
 
-            <a href="{{ route('organiser.bookings') }}"
-               class="{{ request()->routeIs('organiser.bookings') ? 'active' : '' }}">
-                <i class="fa-solid fa-ticket"></i>
-                <span>Manage Bookings</span>
+            <a href="{{ url('/organiser/bookings') }}"
+               class="nav-link {{ request()->is('organiser/bookings*') ? 'active' : '' }}">
+                <span class="nav-icon">
+                    <i class="fa-solid fa-ticket"></i>
+                </span>
+                Event Bookings
             </a>
+
+            <a href="{{ url('/organiser/profile') }}"
+               class="nav-link {{ request()->is('organiser/profile*') ? 'active' : '' }}">
+                <span class="nav-icon">
+                    <i class="fa-regular fa-user"></i>
+                </span>
+                My Profile
+            </a>
+
         </nav>
 
-        <div class="sidebar-label">ACCOUNT</div>
+        <div class="sidebar-spacer"></div>
 
-        <nav class="sidebar-nav">
-            <a href="{{ route('organiser.profile') }}"
-               class="{{ request()->routeIs('organiser.profile') ? 'active' : '' }}">
-                <i class="fa-regular fa-user"></i>
-                <span>My Profile</span>
-            </a>
-
-            <a href="#" id="logoutBtn">
-                <i class="fa-solid fa-arrow-right-from-bracket"></i>
-                <span>Sign Out</span>
-            </a>
-        </nav>
-
+        {{-- ORGANISER ACCOUNT --}}
         <div class="sidebar-bottom">
-            <div class="mini-avatar">O</div>
-            <div class="user-mini">
-                <strong id="sidebarUserName">Organiser</strong>
-                <span>Organiser / Staff</span>
+
+            <div class="admin-avatar">
+                {{ strtoupper(substr(auth()->user()->name ?? 'O', 0, 1)) }}
             </div>
-            <i class="fa-solid fa-ellipsis"></i>
+
+            <div class="admin-info">
+                <strong>
+                    {{ auth()->user()->name ?? 'Organiser' }}
+                </strong>
+                <span>Event Organiser</span>
+            </div>
+
         </div>
+
+        {{-- LOGIN / LOGOUT --}}
+        @if(auth()->check() && Route::has('logout'))
+
+            <form action="{{ route('logout') }}"
+                  method="POST"
+                  class="sidebar-logout-form">
+
+                @csrf
+
+                <button type="submit"
+                        class="sidebar-logout-button"
+                        onclick="return confirm('Are you sure you want to log out?')">
+
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Logout</span>
+
+                </button>
+            </form>
+
+        @elseif(Route::has('login'))
+
+            <a href="{{ route('login') }}"
+               class="sidebar-logout-button">
+
+                <i class="fa-solid fa-right-to-bracket"></i>
+                <span>Login</span>
+
+            </a>
+
+        @endif
+
     </aside>
 
-    <main class="main-area">
-        <header class="topbar">
-            <button class="icon-btn menu-toggle" id="menuToggle"
-                    aria-label="Toggle navigation">
-                <i class="fa-solid fa-bars"></i>
-            </button>
 
-            <div class="breadcrumb">
-                <span>AEvent</span>
-                <i class="fa-solid fa-chevron-right"></i>
-                <strong>@yield('breadcrumb', 'Dashboard')</strong>
+    {{-- MAIN CONTENT --}}
+    <main class="main-content">
+
+        {{-- TOPBAR --}}
+        <header class="topbar">
+
+            <div>
+                <p class="breadcrumb">
+                    Workspace / Organiser
+                </p>
+
+                <h1>
+                    @yield('breadcrumb', 'Dashboard')
+                </h1>
             </div>
 
             <div class="topbar-right">
-                <span class="role-pill">
-                    <i class="fa-solid fa-shield-halved"></i>
-                    Organiser
-                </span>
-
-                <a href="{{ route('organiser.profile') }}"
-                   class="top-avatar" title="My Profile">O</a>
+                <span class="status-dot"></span>
+                <span class="admin-label">Organiser</span>
             </div>
+
         </header>
 
-        <section class="page-content">
-            @yield('content')
-        </section>
+        {{-- PAGE CONTENT --}}
+        @yield('content')
+
+        {{-- FOOTER --}}
+        <footer class="page-footer">
+            <span>© {{ date('Y') }} AEvent. All rights reserved.</span>
+            <span>Organiser Workspace</span>
+        </footer>
+
     </main>
+
 </div>
 
-<div class="toast-container" id="toastContainer"></div>
-
-<div class="modal-overlay" id="appModal" aria-hidden="true">
-    <div class="modal-card">
-        <div class="modal-header">
-            <h3 id="modalTitle">Confirmation</h3>
-            <button class="icon-btn" data-close-modal aria-label="Close">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-        </div>
-        <div class="modal-body" id="modalBody"></div>
-        <div class="modal-footer" id="modalFooter"></div>
-    </div>
-</div>
-
-<script src="{{ asset('js/organiser.js') }}"></script>
 @stack('scripts')
 
 </body>
