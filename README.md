@@ -1,58 +1,258 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# AEvent — Event Ticketing & Venue Booking System
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+AEvent is a web-based Event Ticketing and Venue Booking System developed for the SWC3633/SWC4443 Web API Development course. The system provides separate workspaces for administrators, event organisers, and customers to manage events, venues, bookings, and user information.
 
-## About Laravel
+## Project Overview
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+AEvent aims to centralise event and venue management in one application. It provides role-specific pages and supports event discovery, booking management, venue management, and user administration.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Main Modules
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+**Administrator**
+- Access the administrator workspace.
+- Manage events, including creating, viewing, updating, and deleting event records.
+- Manage venue records.
+- View and manage bookings.
+- Manage user records.
 
-## Learning Laravel
+**Organiser / Staff**
+- Access the organiser dashboard.
+- Manage events through the event management interface.
+- Access organiser venue pages.
+- Access organiser booking and profile pages.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+**Customer**
+- Access the customer dashboard.
+- Browse available events and venues.
+- View bookings and manage booking-related actions.
+- Save events.
+- Access booking payment and receipt pages.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+**Users API**
+- User login and logout endpoints.
+- Retrieve user records.
+- Create user records.
+- Retrieve an individual user.
+- Update user records.
+- Delete user records.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+The available functionality depends on the application's current implementation, authentication rules, and database configuration.
 
-## Agentic Development
+## Technology Stack
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+| Component | Technology |
+|---|---|
+| Backend and web framework | Laravel 13 |
+| Programming language | PHP 8.4 |
+| Database | MySQL |
+| API authentication package | Laravel Sanctum |
+| Frontend | Laravel Blade, HTML, CSS and JavaScript |
+| Dependency management | Composer and npm |
+| Local development environment | XAMPP |
+| API testing | Postman |
+
+## Requirements
+
+Before running AEvent, ensure the following software is installed:
+
+- PHP 8.3 or later, with the required PHP extensions.
+- Composer.
+- Node.js and npm.
+- MySQL, available through XAMPP or another compatible installation.
+- Git.
+
+## Installation and Setup
+
+### 1. Clone the Repository
+
+Clone the project repository and enter the project directory.
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/4lyaf1rz4n4/SWC-3633_GROUP-PROJECT-BACKEND.git
+cd SWC-3633_GROUP-PROJECT-BACKEND
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+If you already have the AEvent project folder, open a terminal in that folder instead.
 
-## Contributing
+### 2. Install PHP Dependencies
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+composer install
+```
 
-## Code of Conduct
+### 3. Configure the Environment
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Create the environment file if it does not exist.
 
-## Security Vulnerabilities
+```bash
+copy .env.example .env
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Generate the application key.
+
+```bash
+php artisan key:generate
+```
+
+Open `.env` and configure the database connection to match your local MySQL setup.
+
+Example:
+
+```dotenv
+APP_NAME=AEvent
+APP_ENV=local
+APP_DEBUG=true
+APP_URL=http://127.0.0.1:8000
+
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=aevent_db
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+The database credentials above are examples for a local development environment. Use the credentials configured on your own computer. Do not commit passwords or other secrets to GitHub.
+
+### 4. Create the Database
+
+1. Start Apache and MySQL from XAMPP Control Panel.
+2. Open phpMyAdmin at `http://localhost/phpmyadmin`.
+3. Create a database named `aevent_db` if it does not already exist.
+4. Confirm that the database settings in `.env` match your MySQL configuration.
+
+**Important:** Back up any existing database before importing, migrating, or resetting data.
+
+### 5. Prepare the Database
+
+Inspect the project's migrations and existing database setup before running migrations.
+
+```bash
+php artisan migrate:status
+```
+
+If the migrations are ready and the database is configured correctly, run:
+
+```bash
+php artisan migrate
+```
+
+Do not use database-reset commands on an existing database unless you intend to delete its data.
+
+### 6. Install Frontend Dependencies
+
+```bash
+npm install
+npm run build
+```
+
+### 7. Start the Application
+
+```bash
+php artisan serve
+```
+
+Open the local application at:
+
+`http://127.0.0.1:8000`
+
+## API Endpoints
+
+The following Users API endpoints are registered in the application.
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/login` | Log in through the API |
+| POST | `/api/logout` | Log out through the API |
+| GET | `/api/users` | Retrieve users |
+| POST | `/api/users` | Create a user |
+| GET | `/api/users/{user}` | Retrieve an individual user |
+| PUT/PATCH | `/api/users/{user}` | Update a user |
+| DELETE | `/api/users/{user}` | Delete a user |
+
+The actual response format, required fields, and authentication requirements should be checked against the current controllers and middleware.
+
+### Example API Requests
+
+Retrieve users:
+
+```http
+GET /api/users
+```
+
+Create a user:
+
+```http
+POST /api/users
+Content-Type: application/json
+```
+
+Update a user:
+
+```http
+PUT /api/users/1
+Content-Type: application/json
+```
+
+Delete a user:
+
+```http
+DELETE /api/users/1
+```
+
+Use Postman or another API client to test the endpoints. Supply the required request body and authentication credentials according to the API implementation.
+
+## Web Routes
+
+The application includes routes for the following areas:
+
+- Administrator event, venue, booking, and user management.
+- Organiser dashboard, event management, venues, bookings, and profile.
+- Customer dashboard, event browsing, venues, bookings, saved events, payment pages, and receipts.
+- Web login and logout.
+
+To inspect the current routes, run:
+
+```bash
+php artisan route:list
+```
+
+## Development Notes
+
+- Keep database credentials and application secrets in `.env`.
+- Do not commit `.env` to the repository.
+- Use migrations to manage database structure where applicable.
+- Test API validation, authentication, authorisation, and error responses.
+- Coordinate changes to shared backend files with other group members.
+- Update this README whenever installation steps or project functionality change.
+
+## Troubleshooting
+
+**Database connection error**
+
+- Ensure MySQL is running.
+- Verify `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, and `DB_PASSWORD` in `.env`.
+- Confirm that `aevent_db` exists.
+- Run `php artisan config:clear` after changing environment configuration.
+
+**Missing frontend build files**
+
+```bash
+npm install
+npm run build
+```
+
+**Route changes not appearing**
+
+```bash
+php artisan route:clear
+php artisan route:list
+```
+
+## Project Repository
+
+GitHub: https://github.com/4lyaf1rz4n4/SWC-3633_GROUP-PROJECT-BACKEND
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+This project was developed for academic purposes as part of the SWC3633/SWC4443 Web API Development course.
