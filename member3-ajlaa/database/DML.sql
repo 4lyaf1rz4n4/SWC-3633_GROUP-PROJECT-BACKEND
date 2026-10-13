@@ -119,6 +119,17 @@ INSERT INTO `personal_access_tokens` (`id`, `tokenable_type`, `tokenable_id`, `n
 (43, 'App\\Models\\User', 1, 'aevent-admin-users', 'b390d38ac9f770751665b8811a1a066797bb9a72125c56ef3671d1b982a2e8a4', '[\"*\"]', NULL, NULL, '2026-10-12 11:17:54', '2026-10-12 11:17:54');
 
 --
+-- Dumping data for table `schedules`
+--
+
+INSERT INTO `schedules` (`id`, `venue_id`, `schedule_date`, `start_time`, `end_time`, `status`, `notes`, `created_at`, `updated_at`) VALUES
+(1, 1, '2026-12-01', '09:00:00', '12:00:00', 'available', 'Morning slot', '2026-10-13 18:00:00', '2026-10-13 18:00:00'),
+(2, 1, '2026-12-01', '14:00:00', '18:00:00', 'available', 'Afternoon slot', '2026-10-13 18:00:00', '2026-10-13 18:00:00'),
+(3, 2, '2026-12-05', '10:00:00', '16:00:00', 'booked', 'Reserved for concert', '2026-10-13 18:00:00', '2026-10-13 18:00:00'),
+(4, 3, '2026-12-10', '08:00:00', '12:00:00', 'available', 'Morning slot', '2026-10-13 18:00:00', '2026-10-13 18:00:00'),
+(5, 4, '2026-12-15', '18:00:00', '22:00:00', 'available', 'Evening slot', '2026-10-13 18:00:00', '2026-10-13 18:00:00');
+
+--
 -- Dumping data for table `users`
 --
 

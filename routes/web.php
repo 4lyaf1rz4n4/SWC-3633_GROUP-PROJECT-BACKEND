@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Http\Request;
@@ -25,12 +26,9 @@ use App\Http\Controllers\AdminUsersApiController;
 |--------------------------------------------------------------------------
 */
 
-
-
 Route::get('/', function () {
     return view('welcome');
 });
-
 
 /*
 |--------------------------------------------------------------------------
@@ -585,4 +583,3 @@ Route::middleware(['auth', 'role:customer'])
         ->name('customer.payment.receipt');
 
     });
-
