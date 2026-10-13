@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin — Venue Management</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <h1>🎟️ AEvent — Administrator</h1>
+        <nav>
+            <span style="color:#fff;">👤 <span id="userName">Admin</span></span>
+            <button onclick="logout()">Logout</button>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div id="alertBox"></div>
+
+        <!-- Create Venue Form -->
+        <div class="form-container" style="max-width: 700px; margin: 0 auto 2rem auto;">
+            <h2 style="margin-bottom:1rem;">➕ Add New Venue</h2>
+
+            <form id="createVenueForm">
+                <input type="hidden" id="venueId" value="" />
+
+                <div class="form-group">
+                    <label>Venue Name *</label>
+                    <input type="text" id="venue_name" required placeholder="e.g., KLCC Hall A" />
+                </div>
+
+                <div class="form-group">
+                    <label>Address *</label>
+                    <textarea id="address" required placeholder="Full address"></textarea>
+                </div>
+
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1rem;">
+                    <div class="form-group">
+                        <label>Capacity *</label>
+                        <input type="number" id="capacity" min="1" required placeholder="500" />
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="status">
+                            <option value="available">Available</option>
+                            <option value="unavailable">Unavailable</option>
+                            <option value="maintenance">Maintenance</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="description" placeholder="Describe the venue..."></textarea>
+                </div>
+
+                <div style="display:flex; gap:0.75rem; margin-top:1rem;">
+                    <button type="submit" class="btn btn-success" id="submitBtn">Create Venue</button>
+                    <button type="button" class="btn btn-secondary" onclick="resetForm()">Reset</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Venue List -->
+        <h2 style="margin-bottom:1rem;">📋 Manage Venues</h2>
+
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="Search venues..." />
+            <select id="statusFilter">
+                <option value="">All Statuses</option>
+                <option value="available">Available</option>
+                <option value="unavailable">Unavailable</option>
+                <option value="maintenance">Maintenance</option>
+            </select>
+            <input type="number" id="minCapacity" placeholder="Min capacity" min="0" />
+            <select id="sortSelect">
+                <option value="venue_name|asc">Name (A–Z)</option>
+                <option value="venue_name|desc">Name (Z–A)</option>
+                <option value="capacity|asc">Capacity (small → large)</option>
+                <option value="capacity|desc">Capacity (large → small)</option>
+            </select>
+            <button class="btn" onclick="loadVenues()">Refresh</button>
+        </div>
+
+        <div id="venuesList">
+            <p class="loading">Loading venues...</p>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        if (!requireRole('admin')) { /* redirect */ }
+        document.getElementById('userName').textContent = getUserName();
+
+        let editingVenueId = null;
+
+        // Handle create/update
+        async function submitVenue(e) {
+            e.preventDefault();
+
+            const body = {
+                venue_name: document.getElementById('venue_name').value.trim(),
+                address: document.getElementById('address').value.trim(),
+                capacity: parseInt(document.getElementById('capacity').value),
+                status: document.getElementById('status').value,
+                description: document.getElementById('description').value.trim(),
+            };
+
+            try {
+                if (editingVenueId) {
+                    await apiCall(`/venues/${editingVenueId}`, 'PUT', body);
+                    showAlert('alertBox', `✅ Venue #${editingVenueId} updated`, 'success');
+                    cancelEdit();
+                } else {
+                    const result = await apiCall('/venues', 'POST', body);
+                    showAlert('alertBox', `✅ Venue created! (ID: ${result.data.id})`, 'success');
+                    resetForm();
+                }
+                loadVenues();
+            } catch (err) {
+                let msg = err.message;
+                if (err.errors) {
+                    msg = Object.values(err.errors).flat().join(' • ');
+                }
+                showAlert('alertBox', 'Failed: ' + msg, 'error');
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('createVenueForm').reset();
+            document.getElementById('venueId').value = '';
+            editingVenueId = null;
+            document.getElementById('submitBtn').textContent = 'Create Venue';
+            document.querySelector('.form-container h2').textContent = '➕ Add New Venue';
+        }
+
+        function cancelEdit() {
+            resetForm();
+        }
+
+        function startEdit(v) {
+            document.getElementById('venueId').value = v.id;
+            document.getElementById('venue_name').value = v.venue_name;
+            document.getElementById('address').value = v.address;
+            document.getElementById('capacity').value = v.capacity;
+            document.getElementById('status').value = v.status;
+            document.getElementById('description').value = v.description || '';
+            editingVenueId = v.id;
+            document.getElementById('submitBtn').textContent = 'Update Venue';
+            document.querySelector('.form-container h2').textContent = `✏️ Edit Venue #${v.id}`;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function loadVenues() {
+            const list = document.getElementById('venuesList');
+            list.innerHTML = '<p class="loading">Loading...</p>';
+
+            const search = document.getElementById('searchInput').value.trim();
+            const status = document.getElementById('statusFilter').value;
+            const minCap = document.getElementById('minCapacity').value.trim();
+            const [sort, order] = document.getElementById('sortSelect').value.split('|');
+
+            const params = new URLSearchParams();
+            if (search) params.append('search', search);
+            if (status) params.append('status', status);
+            if (minCap) params.append('min_capacity', minCap);
+            params.append('sort', sort);
+            params.append('order', order);
+
+            try {
+                const result = await apiCall(`/venues?${params.toString()}`);
+                renderVenues(result.data);
+            } catch (err) {
+                list.innerHTML = `<div class="alert alert-error">Error: ${escapeHtml(err.message)}</div>`;
+            }
+        }
+
+        function renderVenues(venues) {
+            const list = document.getElementById('venuesList');
+            if (!venues || venues.length === 0) {
+                list.innerHTML = '<div class="empty">No venues found.</div>';
+                return;
+            }
+
+            list.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Address</th>
+                            <th>Capacity</th>
+                            <th>Status</th>
+                            <th>Creator</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${venues.map(v => `
+                            <tr>
+                                <td>${v.id}</td>
+                                <td>${escapeHtml(v.venue_name)}</td>
+                                <td>${escapeHtml(v.address)}</td>
+                                <td>${v.capacity.toLocaleString()}</td>
+                                <td><span class="badge badge-${v.status === 'available' ? 'published' : 'draft'}">${v.status}</span></td>
+                                <td>${escapeHtml(v.creator?.name || '—')}</td>
+                                <td>
+                                    <button class="btn btn-small" onclick='startEdit(${JSON.stringify(v).replace(/'/g, "&#39;")})'>Edit</button>
+                                    <button class="btn btn-small btn-danger" onclick="deleteVenue(${v.id})">Delete</button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        async function deleteVenue(id) {
+            if (!confirm(`Delete venue #${id}? This cannot be undone.`)) return;
+            try {
+                await apiCall(`/venues/${id}`, 'DELETE');
+                showAlert('alertBox', `Venue #${id} deleted`, 'success');
+                loadVenues();
+            } catch (err) {
+                showAlert('alertBox', 'Delete failed: ' + err.message, 'error');
+            }
+        }
+
+        // Attach submit handler
+        document.getElementById('createVenueForm').addEventListener('submit', submitVenue);
+        loadVenues();
+    </script>
+</body>
+</html>

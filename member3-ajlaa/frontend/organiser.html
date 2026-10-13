@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organiser — Venue Selection</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <h1>🎟️ AEvent — Organiser</h1>
+        <nav>
+            <span style="color:#fff;">👤 <span id="userName">Organiser</span></span>
+            <button onclick="logout()">Logout</button>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div id="alertBox"></div>
+
+        <div class="form-container" style="max-width: 900px; margin: 0 auto 2rem auto;">
+            <h2 style="margin-bottom:1rem;">🔍 Find a Venue for Your Event</h2>
+            <p style="color:#7f8c8d; font-size:0.9rem; margin-bottom:1.5rem;">
+                Browse available venues and check their capacity, status, and location before booking.
+            </p>
+
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Search venue name or address..." />
+                <select id="statusFilter">
+                    <option value="available">Available only</option>
+                    <option value="">All Statuses</option>
+                    <option value="maintenance">Under Maintenance</option>
+                    <option value="unavailable">Unavailable</option>
+                </select>
+                <input type="number" id="minCapacity" placeholder="Min capacity" min="0" />
+                <button class="btn" onclick="loadVenues()">Search</button>
+            </div>
+        </div>
+
+        <h2 style="margin-bottom:1rem;">📋 Available Venues</h2>
+
+        <div id="venuesList">
+            <p class="loading">Loading venues...</p>
+        </div>
+    </div>
+
+    <!-- Booking Modal -->
+    <div id="bookModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:1000;">
+        <div class="form-container" style="margin-top: 5rem; max-width: 500px;">
+            <h3 id="modalVenueName" style="margin-bottom:1rem;"></h3>
+            <p id="modalVenueInfo" style="color:#7f8c8d; margin-bottom:1rem;"></p>
+
+            <div class="form-group">
+                <label>Event Name</label>
+                <input type="text" id="bookingEventName" placeholder="e.g., Tech Conference 2027" />
+            </div>
+            <div class="form-group">
+                <label>Expected Attendees</label>
+                <input type="number" id="bookingAttendees" min="1" placeholder="500" />
+            </div>
+            <div class="form-group">
+                <label>Preferred Date</label>
+                <input type="date" id="bookingDate" />
+            </div>
+
+            <div style="display:flex; gap:0.5rem; margin-top:1rem;">
+                <button class="btn btn-success" onclick="confirmVenueRequest()">Request Venue</button>
+                <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+            </div>
+            <div id="bookingAlert" style="margin-top:1rem;"></div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        if (!requireRole('organiser')) { /* redirect */ }
+        document.getElementById('userName').textContent = getUserName();
+
+        let currentVenue = null;
+
+        async function loadVenues() {
+            const list = document.getElementById('venuesList');
+            list.innerHTML = '<p class="loading">Loading venues...</p>';
+
+            const search = document.getElementById('searchInput').value.trim();
+            const status = document.getElementById('statusFilter').value;
+            const minCap = document.getElementById('minCapacity').value.trim();
+
+            const params = new URLSearchParams();
+            if (search) params.append('search', search);
+            if (status) params.append('status', status);
+            if (minCap) params.append('min_capacity', minCap);
+            params.append('sort', 'capacity');
+            params.append('order', 'desc');
+
+            try {
+                const result = await apiCall(`/venues?${params.toString()}`);
+                renderVenues(result.data);
+            } catch (err) {
+                list.innerHTML = `<div class="alert alert-error">Error: ${escapeHtml(err.message)}</div>`;
+            }
+        }
+
+        function renderVenues(venues) {
+            const list = document.getElementById('venuesList');
+            if (!venues || venues.length === 0) {
+                list.innerHTML = '<div class="empty">No venues match your criteria.</div>';
+                return;
+            }
+
+            list.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Venue</th>
+                            <th>Address</th>
+                            <th>Capacity</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${venues.map(v => `
+                            <tr>
+                                <td>${v.id}</td>
+                                <td>${escapeHtml(v.venue_name)}</td>
+                                <td>${escapeHtml(v.address)}</td>
+                                <td>${v.capacity.toLocaleString()}</td>
+                                <td><span class="badge badge-${v.status === 'available' ? 'published' : 'draft'}">${v.status}</span></td>
+                                <td>
+                                    <button class="btn btn-small btn-success"
+                                        onclick='openBookModal(${JSON.stringify(v).replace(/'/g, "&#39;")})'
+                                        ${v.status !== 'available' ? 'disabled' : ''}>
+                                        ${v.status === 'available' ? 'Request' : 'Unavailable'}
+                                    </button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function openBookModal(v) {
+            currentVenue = v;
+            document.getElementById('modalVenueName').textContent = '🏛️ ' + v.venue_name;
+            document.getElementById('modalVenueInfo').textContent =
+                `${v.address} • Capacity: ${v.capacity.toLocaleString()}`;
+            document.getElementById('bookingEventName').value = '';
+            document.getElementById('bookingAttendees').value = '';
+            document.getElementById('bookingDate').value = '';
+            document.getElementById('bookingAlert').innerHTML = '';
+            document.getElementById('bookModal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('bookModal').style.display = 'none';
+        }
+
+        function confirmVenueRequest() {
+            const eventName = document.getElementById('bookingEventName').value.trim();
+            const attendees = parseInt(document.getElementById('bookingAttendees').value);
+            const date = document.getElementById('bookingDate').value;
+
+            if (!eventName || !attendees || !date) {
+                document.getElementById('bookingAlert').innerHTML =
+                    '<div class="alert alert-error">Please fill all fields</div>';
+                return;
+            }
+
+            if (attendees > currentVenue.capacity) {
+                document.getElementById('bookingAlert').innerHTML =
+                    `<div class="alert alert-error">Venue capacity is ${currentVenue.capacity.toLocaleString()}. Your group is too large.</div>`;
+                return;
+            }
+
+            // Simulated request — in full system, this would POST to a /bookings endpoint
+            document.getElementById('bookingAlert').innerHTML =
+                `<div class="alert alert-success">
+                    ✅ Venue request submitted!<br>
+                    <strong>${escapeHtml(currentVenue.venue_name)}</strong><br>
+                    Event: ${escapeHtml(eventName)}<br>
+                    Attendees: ${attendees.toLocaleString()}<br>
+                    Date: ${date}<br>
+                    <small>Reference: VN-${Date.now()}</small>
+                </div>`;
+
+            setTimeout(() => {
+                closeModal();
+                showAlert('alertBox', `Venue request for "${eventName}" submitted`, 'success');
+            }, 2500);
+        }
+
+        loadVenues();
+    </script>
+</body>
+</html>

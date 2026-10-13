@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer — Browse Venues</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <h1>🎟️ AEvent — Browse Venues</h1>
+        <nav>
+            <span style="color:#fff;">👤 <span id="userName">Customer</span></span>
+            <button onclick="logout()">Logout</button>
+        </nav>
+    </header>
+
+    <div class="container">
+        <h2 style="margin-bottom: 1rem;">Available Venues</h2>
+
+        <div id="alertBox"></div>
+
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="Search venues..." />
+            <select id="statusFilter">
+                <option value="">All Venues</option>
+                <option value="available">Available only</option>
+                <option value="maintenance">Under Maintenance</option>
+            </select>
+            <input type="number" id="minCapacity" placeholder="Min capacity" min="0" />
+            <select id="sortSelect">
+                <option value="venue_name|asc">Name (A–Z)</option>
+                <option value="venue_name|desc">Name (Z–A)</option>
+                <option value="capacity|asc">Capacity (small → large)</option>
+                <option value="capacity|desc">Capacity (large → small)</option>
+            </select>
+            <button class="btn" onclick="loadVenues()">Search</button>
+        </div>
+
+        <div id="venuesList">
+            <p class="loading">Loading venues...</p>
+        </div>
+    </div>
+
+    <!-- Venue Detail Modal -->
+    <div id="venueModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:1000;">
+        <div class="form-container" style="margin-top: 5rem; max-width: 500px;">
+            <h3 id="modalVenueName" style="margin-bottom:1rem;"></h3>
+            <p id="modalVenueAddress" style="color:#7f8c8d; margin-bottom:1rem;"></p>
+            <p id="modalVenueCapacity" style="margin-bottom:0.5rem;"></p>
+            <p id="modalVenueStatus" style="margin-bottom:0.5rem;"></p>
+            <p id="modalVenueDescription" style="margin-bottom:1rem; color:#555;"></p>
+            <button class="btn btn-secondary" onclick="closeModal()">Close</button>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        if (!requireRole('customer')) { /* redirect */ }
+        document.getElementById('userName').textContent = getUserName();
+
+        async function loadVenues() {
+            const list = document.getElementById('venuesList');
+            list.innerHTML = '<p class="loading">Loading venues...</p>';
+
+            const search = document.getElementById('searchInput').value.trim();
+            const status = document.getElementById('statusFilter').value;
+            const minCap = document.getElementById('minCapacity').value.trim();
+            const [sort, order] = document.getElementById('sortSelect').value.split('|');
+
+            const params = new URLSearchParams();
+            if (search) params.append('search', search);
+            if (status) params.append('status', status);
+            if (minCap) params.append('min_capacity', minCap);
+            params.append('sort', sort);
+            params.append('order', order);
+
+            try {
+                const result = await apiCall(`/venues?${params.toString()}`);
+                renderVenues(result.data);
+            } catch (err) {
+                list.innerHTML = `<div class="alert alert-error">Failed to load venues: ${escapeHtml(err.message)}</div>`;
+            }
+        }
+
+        function renderVenues(venues) {
+            const list = document.getElementById('venuesList');
+            if (!venues || venues.length === 0) {
+                list.innerHTML = '<div class="empty">No venues found. Try a different search.</div>';
+                return;
+            }
+
+            list.innerHTML = `
+                <div class="card-grid">
+                    ${venues.map(v => `
+                        <div class="card">
+                            <h3>${escapeHtml(v.venue_name)}</h3>
+                            <p>${escapeHtml(v.description || 'No description available.')}</p>
+                            <p><strong>📍</strong> ${escapeHtml(v.address)}</p>
+                            <p><strong>👥</strong> Capacity: ${v.capacity.toLocaleString()}</p>
+                            <div class="meta">
+                                <span class="badge badge-${v.status === 'available' ? 'published' : 'draft'}">${v.status}</span>
+                                <button class="btn btn-small"
+                                    onclick='showDetails(${JSON.stringify(v).replace(/'/g, "&#39;")})'
+                                    style="float:right;">
+                                    View Details
+                                </button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function showDetails(v) {
+            document.getElementById('modalVenueName').textContent = v.venue_name;
+            document.getElementById('modalVenueAddress').textContent = '📍 ' + v.address;
+            document.getElementById('modalVenueCapacity').innerHTML = '<strong>👥 Capacity:</strong> ' + v.capacity.toLocaleString();
+            document.getElementById('modalVenueStatus').innerHTML = '<strong>Status:</strong> ' + v.status;
+            document.getElementById('modalVenueDescription').textContent = v.description || 'No description available.';
+            document.getElementById('venueModal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('venueModal').style.display = 'none';
+        }
+
+        loadVenues();
+    </script>
+</body>
+</html>
