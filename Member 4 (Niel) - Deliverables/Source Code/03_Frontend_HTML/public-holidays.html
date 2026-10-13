@@ -1,0 +1,273 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Malaysia Public Holidays | EventTix</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            color: #202638;
+        }
+
+        header {
+            background: #18233f;
+            color: white;
+            padding: 24px 6%;
+        }
+
+        header h1 {
+            margin: 0 0 8px;
+        }
+
+        header p {
+            margin: 0;
+            color: #d7def0;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .filters, .holiday-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 3px 12px #17213a0d;
+        }
+
+        .filters {
+            display: flex;
+            gap: 16px;
+            align-items: end;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-weight: bold;
+        }
+
+        select, button {
+            padding: 11px 14px;
+            border: 1px solid #ccd2df;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        button {
+            background: #3157c8;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #2445a8;
+        }
+
+        #message {
+            margin: 16px 0;
+        }
+
+        .holiday-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+        }
+
+        .holiday-card h3 {
+            margin: 0 0 10px;
+            font-size: 18px;
+        }
+
+        .holiday-date {
+            color: #3157c8;
+            font-weight: bold;
+        }
+
+        .holiday-day {
+            color: #596276;
+            margin-top: 8px;
+        }
+
+        .notice {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 5px 8px;
+            background: #fff0d1;
+            color: #805500;
+            border-radius: 5px;
+            font-size: 12px;
+        }
+
+        .empty {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #687087;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Malaysia Public Holidays</h1>
+        <p>Check public holidays when planning your next event.</p>
+    </header>
+
+    <main>
+        <section class="filters">
+            <div class="field">
+                <label for="year">Year</label>
+                <select id="year">
+                    <option value="2026" selected>2026</option>
+                    <option value="2027">2027</option>
+                    <option value="2028">2028</option>
+                    <option value="2029">2029</option>
+                    <option value="2030">2030</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="state">State / Territory</label>
+                <select id="state">
+                    <option value="KUL">Kuala Lumpur</option>
+                    <option value="PJY">Putrajaya</option>
+                    <option value="JHR">Johor</option>
+                    <option value="KDH">Kedah</option>
+                    <option value="KTN">Kelantan</option>
+                    <option value="MLK">Melaka</option>
+                    <option value="NSN">Negeri Sembilan</option>
+                    <option value="PHG">Pahang</option>
+                    <option value="PNG">Penang</option>
+                    <option value="PRK">Perak</option>
+                    <option value="PLS">Perlis</option>
+                    <option value="SBH">Sabah</option>
+                    <option value="SWK">Sarawak</option>
+                    <option value="SGR">Selangor</option>
+                    <option value="TRG">Terengganu</option>
+                </select>
+            </div>
+
+            <button id="loadButton" type="button">Load Holidays</button>
+        </section>
+
+        <p id="message" role="status" aria-live="polite">
+            Loading public holidays...
+        </p>
+
+        <section id="holidayList" class="holiday-grid"></section>
+    </main>
+
+    <footer>EventTix · Public holiday information</footer>
+
+    <script>
+        const API_URL = 'http://127.0.0.1:8000/api/public-holidays';
+
+        const yearSelect = document.getElementById('year');
+        const stateSelect = document.getElementById('state');
+        const loadButton = document.getElementById('loadButton');
+        const message = document.getElementById('message');
+        const holidayList = document.getElementById('holidayList');
+
+        async function loadHolidays() {
+            const year = yearSelect.value;
+            const state = stateSelect.value;
+
+            message.textContent = 'Loading public holidays...';
+            holidayList.replaceChildren();
+            loadButton.disabled = true;
+
+            try {
+                const url = new URL(API_URL);
+                url.searchParams.set('year', year);
+                url.searchParams.set('state', state);
+
+                const response = await fetch(url, {
+                    headers: { 'Accept': 'application/json' }
+                });
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(
+                        result.message || 'Unable to retrieve public holidays.'
+                    );
+                }
+
+                const holidays = result.data?.data;
+
+                if (!Array.isArray(holidays)) {
+                    throw new Error('The API returned an unexpected response.');
+                }
+
+                if (holidays.length === 0) {
+                    message.textContent = 'No public holidays were returned for this selection.';
+                    return;
+                }
+
+                message.textContent =
+                    `${holidays.length} public holidays found for ${year}.`;
+
+                holidays.forEach(holiday => {
+                    const card = document.createElement('article');
+                    card.className = 'holiday-card';
+
+                    const name = document.createElement('h3');
+                    name.textContent = holiday.name || 'Unnamed holiday';
+
+                    const date = document.createElement('div');
+                    date.className = 'holiday-date';
+                    date.textContent = holiday.date || 'Date unavailable';
+
+                    const day = document.createElement('div');
+                    day.className = 'holiday-day';
+                    day.textContent = holiday.day_name || '';
+
+                    card.append(name, date, day);
+
+                    if (holiday.is_subject_to_change) {
+                        const notice = document.createElement('span');
+                        notice.className = 'notice';
+                        notice.textContent = 'Date subject to change';
+                        card.appendChild(notice);
+                    }
+
+                    holidayList.appendChild(card);
+                });
+            } catch (error) {
+                message.textContent =
+                    'Could not load public holidays. ' + error.message;
+            } finally {
+                loadButton.disabled = false;
+            }
+        }
+
+        loadButton.addEventListener('click', loadHolidays);
+
+        loadHolidays();
+    </script>
+</body>
+</html>

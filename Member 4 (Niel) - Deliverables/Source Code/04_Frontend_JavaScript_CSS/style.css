@@ -1,0 +1,471 @@
+/* ============================================ */
+/* EVENTTIX - SOFT PINK & GREY THEME            */
+/* ============================================ */
+
+:root {
+  /* Pink shades */
+  --pink: #d88a9b;
+  --pink-dark: #b96b7d;
+  --pink-light: #f4d5dc;
+  --pink-soft: #fdf0f3;
+
+  /* Grey shades */
+  --grey-dark: #333333;
+  --grey: #4a4a4a;
+  --grey-medium: #7a7a7a;
+  --grey-light: #f5f5f7;
+  --grey-border: #e0e0e5;
+
+  /* Neutral */
+  --white: #fefefe;
+  --text: #2d2d2d;
+  --text-muted: #7a7a7a;
+}
+
+/* ---------- BODY ---------- */
+body {
+  background-color: var(--grey-light) !important;
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* ---------- NAVBAR ---------- */
+.navbar.bg-dark {
+  background-color: var(--grey) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.navbar-dark .navbar-brand {
+  color: var(--pink-light) !important;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.navbar-dark .nav-link {
+  color: #e8e8e8 !important;
+  transition: color 0.2s;
+}
+
+.navbar-dark .nav-link:hover {
+  color: var(--pink-light) !important;
+}
+
+.navbar-dark .nav-link.active {
+  color: var(--pink) !important;
+  font-weight: 600;
+}
+
+/* ---------- BUTTONS ---------- */
+.btn-primary {
+  background-color: var(--pink) !important;
+  border-color: var(--pink) !important;
+  color: var(--white) !important;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary:active {
+  background-color: var(--pink-dark) !important;
+  border-color: var(--pink-dark) !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(216, 138, 155, 0.3);
+}
+
+.btn-primary:disabled {
+  background-color: var(--pink) !important;
+  opacity: 0.6;
+}
+
+.btn-outline-primary {
+  color: var(--pink) !important;
+  border-color: var(--pink) !important;
+}
+
+.btn-outline-primary:hover {
+  background-color: var(--pink) !important;
+  color: var(--white) !important;
+}
+
+/* ---------- CARD ---------- */
+.card {
+  background-color: var(--white);
+  border: 1px solid var(--grey-border);
+  border-radius: 12px;
+}
+
+.card.shadow {
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06) !important;
+}
+
+/* ---------- FORM INPUTS ---------- */
+.form-control {
+  border-color: var(--grey-border);
+  border-radius: 8px;
+  transition: all 0.2s;
+}
+
+.form-control:focus {
+  border-color: var(--pink) !important;
+  box-shadow: 0 0 0 0.2rem rgba(216, 138, 155, 0.2) !important;
+}
+
+.input-group-text {
+  background-color: var(--pink-soft);
+  border-color: var(--grey-border);
+  color: var(--pink-dark);
+  border-radius: 8px 0 0 8px;
+}
+
+/* ---------- ICON USER ---------- */
+.bi-person-circle {
+  color: var(--pink) !important;
+}
+
+/* ---------- TEXT COLORS ---------- */
+.text-primary {
+  color: var(--pink) !important;
+}
+
+.text-muted {
+  color: var(--text-muted) !important;
+}
+
+/* ---------- LINKS ---------- */
+a {
+  color: var(--pink-dark);
+  transition: color 0.2s;
+}
+
+a:hover {
+  color: var(--pink);
+}
+
+/* ---------- BADGES ---------- */
+.badge.bg-primary {
+  background-color: var(--pink) !important;
+}
+
+.badge.bg-success {
+  background-color: #88b896 !important;
+}
+
+.badge.bg-warning {
+  background-color: #e5b870 !important;
+}
+
+.badge.bg-danger {
+  background-color: #c96b6b !important;
+}
+
+/* ---------- ALERTS ---------- */
+.alert {
+  border-radius: 8px;
+  border: none;
+}
+
+.alert-success {
+  background-color: #e8f3ec;
+  color: #3d6b4d;
+}
+
+.alert-danger {
+  background-color: #f9e8eb;
+  color: #8d3d4c;
+}
+
+.alert-info {
+  background-color: var(--pink-soft);
+  color: var(--pink-dark);
+}
+
+/* ---------- HEADINGS ---------- */
+h1, h2, h3, h4, h5 {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* ---------- SPINNER ---------- */
+.spinner-border-sm {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* ============================================ */
+/* LANDING PAGE STYLES                          */
+/* ============================================ */
+
+/* HERO SECTION */
+.hero-section {
+  background: linear-gradient(135deg, #fdf0f3 0%, #f5f5f7 100%);
+  min-height: 90vh;
+  display: flex;
+  align-items: center;
+  padding: 4rem 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-section::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -10%;
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(216, 138, 155, 0.15) 0%, transparent 70%);
+  border-radius: 50%;
+  z-index: 0;
+}
+
+.hero-section .container {
+  position: relative;
+  z-index: 1;
+}
+
+.min-vh-75 {
+  min-height: 75vh;
+}
+
+.hero-image {
+  opacity: 0.85;
+  animation: float 4s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-20px); }
+}
+
+/* CATEGORY CARDS */
+.category-card {
+  background: white;
+  border: 1px solid var(--grey-border);
+  border-radius: 12px;
+  padding: 2rem 1rem;
+  text-align: center;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  height: 100%;
+}
+
+.category-card:hover {
+  border-color: var(--pink);
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(216, 138, 155, 0.15);
+}
+
+.category-card i {
+  font-size: 2.5rem;
+  color: var(--pink);
+  margin-bottom: 0.75rem;
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+.category-card:hover i {
+  transform: scale(1.1);
+}
+
+.category-card h6 {
+  color: var(--text);
+  margin: 0;
+  font-weight: 600;
+}
+
+/* EVENT PREVIEW CARDS */
+.event-preview-card {
+  transition: all 0.3s ease;
+  border: 1px solid var(--grey-border);
+}
+
+.event-preview-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1) !important;
+  border-color: var(--pink-light);
+}
+
+/* STEP CARDS (How It Works) */
+.step-card {
+  padding: 2rem 1rem;
+  transition: transform 0.3s ease;
+}
+
+.step-card:hover {
+  transform: translateY(-5px);
+}
+
+.step-icon {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: var(--pink-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.5rem;
+  transition: all 0.3s ease;
+}
+
+.step-card:hover .step-icon {
+  background: var(--pink);
+  transform: scale(1.1);
+}
+
+.step-icon i {
+  font-size: 2.5rem;
+  color: var(--pink);
+  transition: color 0.3s ease;
+}
+
+.step-card:hover .step-icon i {
+  color: white;
+}
+
+/* CTA SECTION */
+.cta-section {
+  background: linear-gradient(135deg, #fdf0f3 0%, #f5f5f7 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.cta-section::before {
+  content: '';
+  position: absolute;
+  bottom: -50%;
+  left: -10%;
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, rgba(216, 138, 155, 0.15) 0%, transparent 70%);
+  border-radius: 50%;
+}
+
+.cta-section .container {
+  position: relative;
+  z-index: 1;
+}
+
+/* FOOTER */
+footer {
+  background-color: var(--grey-dark) !important;
+}
+
+footer a {
+  transition: color 0.2s ease;
+  color: #b8b8b8 !important;
+}
+
+footer a:hover {
+  color: var(--pink-light) !important;
+}
+
+footer h5, footer h6 {
+  color: var(--pink-light) !important;
+}
+
+footer .bi {
+  transition: all 0.2s ease;
+}
+
+footer .bi:hover {
+  color: var(--pink) !important;
+  transform: translateY(-2px);
+}
+
+/* SMOOTH SCROLL */
+html {
+  scroll-behavior: smooth;
+}
+
+/* HERO BADGE */
+.hero-section .badge.bg-light {
+  background-color: white !important;
+  color: var(--pink-dark) !important;
+  border: 1px solid var(--pink-light);
+  padding: 0.5rem 1rem;
+  font-weight: 500;
+}
+
+/* UTILITY CLASSES */
+.section-padding {
+  padding: 5rem 0;
+}
+
+.bg-white {
+  background-color: var(--white) !important;
+}
+
+/* NAVBAR STICKY */
+.navbar.sticky-top {
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+/* BUTTON LARGE */
+.btn-lg {
+  padding: 0.75rem 1.5rem;
+  font-size: 1rem;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .hero-section {
+    min-height: auto;
+    padding: 3rem 0;
+  }
+
+  .display-3 {
+    font-size: 2rem;
+  }
+
+  .hero-image i {
+    font-size: 8rem !important;
+  }
+
+  .category-card {
+    padding: 1.5rem 0.5rem;
+  }
+
+  .step-card {
+    padding: 1rem 0.5rem;
+  }
+}
+
+/* ANIMATION - FADE IN */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fade-in-up {
+  animation: fadeInUp 0.8s ease-out;
+}
+
+/* HOVER EFFECTS - CARDS */
+.card {
+  transition: box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+/* SECTION SPACING */
+section {
+  position: relative;
+}
+
+section.py-5 {
+  padding-top: 5rem !important;
+  padding-bottom: 5rem !important;
+}
+
+@media (max-width: 768px) {
+  section.py-5 {
+    padding-top: 3rem !important;
+    padding-bottom: 3rem !important;
+  }
+}
