@@ -2028,62 +2028,92 @@ function openViewModal(eventId) {
 function closeViewModal() {
     document.getElementById('viewEventModal').style.display = 'none';
 }
-</script>
-    // Ambil data event secara AJAX dari route
-    fetch(`/organiser/events/${eventId}/json`)
-        .then(response => response.json())
-        .then(data => {
-            contentDiv.innerHTML = `
-                <table style="width: 100%; border-collapse: collapse;">
-                    <tr><td style="padding: 8px; font-weight: bold; width: 35%;">Event Name:</td><td style="padding: 8px;">${data.event_name}</td></tr>
-                    <tr><td style="padding: 8px; font-weight: bold;">Description:</td><td style="padding: 8px;">${data.description || 'N/A'}</td></tr>
-                    <tr><td style="padding: 8px; font-weight: bold;">Category:</td><td style="padding: 8px;">${data.category || 'N/A'}</td></tr>
-                    <tr><td style="padding: 8px; font-weight: bold;">Venue:</td><td style="padding: 8px;">${data.venue ? data.venue.venue_name : 'Not Assigned'}</td></tr>
-                    <tr><td style="padding: 8px; font-weight: bold;">Date:</td><td style="padding: 8px;">${data.event_date}</td></tr>
-                    <tr><td style="padding: 8px; font-weight: bold;">Ticket Price:</td><td style="padding: 8px;">RM ${parseFloat(data.ticket_price).toFixed(2)}</td></tr>
-                    <tr><td style="padding: 8px; font-weight: bold;">Total Tickets:</td><td style="padding: 8px;">${data.total_tickets}</td></tr>
-                    <tr><td style="padding: 8px; font-weight: bold;">Status:</td><td style="padding: 8px; text-transform: capitalize;">${data.status}</td></tr>
-                </table>
-            `;
-        })
-        .catch(error => {
-            contentDiv.innerHTML = '<p style="color: #dc2626; text-align: center;">Failed to load event details.</p>';
-        });
-}
+
+fetch(`/organiser/events/${eventId}/json`)
+    .then(response => response.json())
+    .then(data => {
+        contentDiv.innerHTML = `
+            <p><strong>Event Name:</strong> ${data.event_name}</p>
+            <p><strong>Description:</strong> ${data.description || 'N/A'}</p>
+            <p><strong>Category:</strong> ${data.category || 'N/A'}</p>
+            <p><strong>Venue:</strong> ${data.venue ? data.venue.venue_name : 'Not Assigned'}</p>
+            <p><strong>Date:</strong> ${data.event_date}</p>
+            <p><strong>Ticket Price:</strong> RM ${parseFloat(data.ticket_price).toFixed(2)}</p>
+            <p><strong>Total Tickets:</strong> ${data.total_tickets}</p>
+            <p><strong>Status:</strong> ${data.status}</p>
+        `;
+    })
+    .catch(error => {
+        contentDiv.innerHTML = '<div class="text-danger">Failed to load event details.</div>';
+    });
 
 function closeViewModal() {
     document.getElementById('viewEventModal').style.display = 'none';
 }
 </script>
 
+<!-- SCRIPT JS UNTUK KAWAL POPUP VIEW & EDIT -->
 <script>
+function openViewModal(eventId) {
+    const modal = document.getElementById('viewEventModal');
+    const contentDiv = document.getElementById('modalEventContent');
+    
+    modal.style.display = 'flex';
+    contentDiv.innerHTML = '<p style="text-align: center; color: #64748b;">Loading event data...</p>';
+
+    fetch(`/organiser/events/${eventId}/json?t=` + new Date().getTime())
+        .then(response => response.json())
+        .then(res => {
+            const event = res.event || res; 
+
+            contentDiv.innerHTML = `
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr><td style="padding: 8px; font-weight: bold; width: 35%;">Event Name:</td><td style="padding: 8px;">${event.event_name || 'N/A'}</td></tr>
+                    <tr><td style="padding: 8px; font-weight: bold;">Description:</td><td style="padding: 8px;">${event.description || 'N/A'}</td></tr>
+                    <tr><td style="padding: 8px; font-weight: bold;">Category:</td><td style="padding: 8px;">${event.category || 'N/A'}</td></tr>
+                    <tr><td style="padding: 8px; font-weight: bold;">Venue:</td><td style="padding: 8px;">${event.venue ? event.venue.venue_name : 'Not Assigned'}</td></tr>
+                    <tr><td style="padding: 8px; font-weight: bold;">Date:</td><td style="padding: 8px;">${event.event_date || 'N/A'}</td></tr>
+                    <tr><td style="padding: 8px; font-weight: bold;">Ticket Price:</td><td style="padding: 8px;">RM ${event.ticket_price ? parseFloat(event.ticket_price).toFixed(2) : '0.00'}</td></tr>
+                    <tr><td style="padding: 8px; font-weight: bold;">Total Tickets:</td><td style="padding: 8px;">${event.total_tickets || '0'}</td></tr>
+                    <tr><td style="padding: 8px; font-weight: bold;">Status:</td><td style="padding: 8px; text-transform: capitalize;">${event.status || 'N/A'}</td></tr>
+                </table>
+            `;
+        })
+        .catch(error => {
+            contentDiv.innerHTML = '<p style="color: #dc2626; text-align: center;">Gagal memuatkan data terkini.</p>';
+        });
+}
+
+function closeViewModal() {
+    document.getElementById('viewEventModal').style.display = 'none';
+}
+
 function openEditModal(eventId) {
     const modal = document.getElementById('editEventModal');
     const form = document.getElementById('editEventForm');
     
-    // Set Action URL pada form mengikut ID event
     form.action = `/organiser/events/${eventId}`;
     
-    // Tarik data event dan senarai venue dari server
     fetch(`/organiser/events/${eventId}/json`)
         .then(response => response.json())
         .then(data => {
-            // Masukkan data ke dalam input borang
-            document.getElementById('edit_event_name').value = data.event.event_name || '';
-            document.getElementById('edit_description').value = data.event.description || '';
-            document.getElementById('edit_category').value = data.event.category || 'Other';
-            document.getElementById('edit_event_date').value = data.event.event_date || '';
-            document.getElementById('edit_ticket_price').value = data.event.ticket_price || '';
-            document.getElementById('edit_total_tickets').value = data.event.total_tickets || '';
-            document.getElementById('edit_status').value = data.event.status || 'draft';
+            const eventData = data.event || data;
+            document.getElementById('edit_event_name').value = eventData.event_name || '';
+            document.getElementById('edit_description').value = eventData.description || '';
+            document.getElementById('edit_category').value = eventData.category || 'Other';
+            document.getElementById('edit_event_date').value = eventData.event_date || '';
+            document.getElementById('edit_ticket_price').value = eventData.ticket_price || '';
+            document.getElementById('edit_total_tickets').value = eventData.total_tickets || '';
+            document.getElementById('edit_status').value = eventData.status || 'draft';
             
-            // Masukkan pilihan venue ke dalam dropdown
             const venueSelect = document.getElementById('edit_venue_id');
             venueSelect.innerHTML = '';
-            data.venues.forEach(venue => {
-                const selected = venue.id == data.event.venue_id ? 'selected' : '';
-                venueSelect.innerHTML += `<option value="${venue.id}" ${selected}>${venue.venue_name}</option>`;
-            });
+            if (data.venues) {
+                data.venues.forEach(venue => {
+                    const selected = venue.id == eventData.venue_id ? 'selected' : '';
+                    venueSelect.innerHTML += `<option value="${venue.id}" ${selected}>${venue.venue_name}</option>`;
+                });
+            }
 
             modal.style.display = 'flex';
         })
