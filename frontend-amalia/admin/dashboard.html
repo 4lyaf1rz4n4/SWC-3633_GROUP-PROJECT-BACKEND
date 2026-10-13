@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — EventTix</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet" />
+  
+  <!-- CUSTOM THEME — perhatikan ../ sebab kita dalam folder admin/ -->
+  <link href="../css/style.css" rel="stylesheet" />
+</head>
+<body class="bg-light">
+
+  <!-- ============================================ -->
+  <!-- NAVBAR (ADMIN)                                -->
+  <!-- ============================================ -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container-fluid px-4">
+      <a class="navbar-brand fw-bold" href="dashboard.html">
+        🎟️ EventTix <span class="badge bg-danger ms-2">ADMIN</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item">
+            <a class="nav-link active" href="dashboard.html">
+              <i class="bi bi-speedometer2"></i> Dashboard
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="users.html">
+              <i class="bi bi-people"></i> Users
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="venues.html">
+              <i class="bi bi-building"></i> Venues
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="../events.html">
+              <i class="bi bi-calendar-event"></i> Events
+            </a>
+          </li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+              <i class="bi bi-person-circle"></i> <span id="adminName">Admin</span>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="#" onclick="logout(); return false;">
+                <i class="bi bi-box-arrow-right"></i> Logout
+              </a></li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ============================================ -->
+  <!-- MAIN CONTENT                                  -->
+  <!-- ============================================ -->
+  <div class="container-fluid px-4 py-4">
+
+    <!-- Welcome heading -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <h2 class="mb-1">Welcome back, <span id="welcomeName" style="color: #d88a9b;">Admin</span> 👋</h2>
+        <p class="text-muted">Here's what's happening in your system today.</p>
+      </div>
+    </div>
+
+    <!-- Stats cards -->
+    <div class="row g-3 mb-4">
+
+      <!-- Total Users -->
+      <div class="col-12 col-md-6 col-lg-3">
+        <div class="card shadow-sm h-100">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <p class="text-muted small mb-1">Total Users</p>
+                <h3 class="mb-0" id="statUsers">—</h3>
+                <small class="text-success">
+                  <i class="bi bi-arrow-up"></i> 12% this month
+                </small>
+              </div>
+              <div class="rounded-circle d-flex align-items-center justify-content-center" 
+                   style="width: 48px; height: 48px; background-color: #fdf0f3;">
+                <i class="bi bi-people fs-4" style="color: #d88a9b;"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Total Events -->
+      <div class="col-12 col-md-6 col-lg-3">
+        <div class="card shadow-sm h-100">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <p class="text-muted small mb-1">Total Events</p>
+                <h3 class="mb-0" id="statEvents">—</h3>
+                <small class="text-success">
+                  <i class="bi bi-arrow-up"></i> 8 new this week
+                </small>
+              </div>
+              <div class="rounded-circle d-flex align-items-center justify-content-center" 
+                   style="width: 48px; height: 48px; background-color: #fdf0f3;">
+                <i class="bi bi-calendar-event fs-4" style="color: #d88a9b;"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Total Venues -->
+      <div class="col-12 col-md-6 col-lg-3">
+        <div class="card shadow-sm h-100">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <p class="text-muted small mb-1">Total Venues</p>
+                <h3 class="mb-0" id="statVenues">—</h3>
+                <small class="text-muted">
+                  <i class="bi bi-dash"></i> No change
+                </small>
+              </div>
+              <div class="rounded-circle d-flex align-items-center justify-content-center" 
+                   style="width: 48px; height: 48px; background-color: #fdf0f3;">
+                <i class="bi bi-building fs-4" style="color: #d88a9b;"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Total Bookings -->
+      <div class="col-12 col-md-6 col-lg-3">
+        <div class="card shadow-sm h-100">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <p class="text-muted small mb-1">Total Bookings</p>
+                <h3 class="mb-0" id="statBookings">—</h3>
+                <small class="text-success">
+                  <i class="bi bi-arrow-up"></i> 24% this month
+                </small>
+              </div>
+              <div class="rounded-circle d-flex align-items-center justify-content-center" 
+                   style="width: 48px; height: 48px; background-color: #fdf0f3;">
+                <i class="bi bi-ticket-perforated fs-4" style="color: #d88a9b;"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="row g-4">
+
+      <!-- Quick Actions -->
+      <div class="col-12 col-lg-5">
+        <div class="card shadow-sm h-100">
+          <div class="card-body">
+            <h5 class="card-title mb-3">
+              <i class="bi bi-lightning-charge" style="color: #d88a9b;"></i>
+              Quick Actions
+            </h5>
+
+            <div class="list-group list-group-flush">
+              <a href="users.html" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                <span>
+                  <i class="bi bi-people me-2" style="color: #d88a9b;"></i>
+                  Manage Users
+                </span>
+                <i class="bi bi-chevron-right"></i>
+              </a>
+
+              <a href="venues.html" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                <span>
+                  <i class="bi bi-building me-2" style="color: #d88a9b;"></i>
+                  Manage Venues
+                </span>
+                <i class="bi bi-chevron-right"></i>
+              </a>
+
+              <a href="../events.html" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                <span>
+                  <i class="bi bi-calendar-event me-2" style="color: #d88a9b;"></i>
+                  View Events
+                </span>
+                <i class="bi bi-chevron-right"></i>
+              </a>
+
+              <a href="../my-bookings.html" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                <span>
+                  <i class="bi bi-ticket-perforated me-2" style="color: #d88a9b;"></i>
+                  View Bookings
+                </span>
+                <i class="bi bi-chevron-right"></i>
+              </a>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Activity -->
+      <div class="col-12 col-lg-7">
+        <div class="card shadow-sm h-100">
+          <div class="card-body">
+            <h5 class="card-title mb-3">
+              <i class="bi bi-activity" style="color: #d88a9b;"></i>
+              Recent Activity
+            </h5>
+
+            <div class="list-group list-group-flush" id="activityList">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- DASHBOARD LOGIC -->
+  <script>
+    // ============================================
+    // AUTH CHECK — pastikan user login & role = admin
+    // ============================================
+    const token = localStorage.getItem('token');
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+    if (!token) {
+      window.location.href = '../index.html';
+    } else if (user.role !== 'admin') {
+      alert('❌ Access denied. Admin only.');
+      window.location.href = '../index.html';
+    }
+
+    // Display admin name
+    document.getElementById('adminName').textContent = user.name || 'Admin';
+    document.getElementById('welcomeName').textContent = user.name || 'Admin';
+
+    // ============================================
+    // LOGOUT
+    // ============================================
+    function logout() {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      window.location.href = '../index.html';
+    }
+
+    // ============================================
+    // LOAD STATS (mock data)
+    // ============================================
+    async function loadStats() {
+      try {
+        // ==========================================
+        // 🔁 MOCK
+        // ==========================================
+        await new Promise(resolve => setTimeout(resolve, 400));
+        const stats = {
+          users: 142,
+          events: 28,
+          venues: 12,
+          bookings: 356
+        };
+        // ==========================================
+        // 🔁 END MOCK
+        // ==========================================
+
+        // ==========================================
+        // ✅ REAL CODE
+        // ==========================================
+        // const res = await fetch('http://localhost:8000/api/admin/stats', {
+        //   headers: { 'Authorization': `Bearer ${token}` }
+        // });
+        // const stats = await res.json();
+        // ==========================================
+
+        // Animate counter
+        animateCounter('statUsers', stats.users);
+        animateCounter('statEvents', stats.events);
+        animateCounter('statVenues', stats.venues);
+        animateCounter('statBookings', stats.bookings);
+
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    // ============================================
+    // ANIMATE COUNTER
+    // ============================================
+    function animateCounter(elementId, targetValue) {
+      const el = document.getElementById(elementId);
+      let current = 0;
+      const increment = targetValue / 30; // 30 steps
+
+      const timer = setInterval(() => {
+        current += increment;
+        if (current >= targetValue) {
+          current = targetValue;
+          clearInterval(timer);
+        }
+        el.textContent = Math.floor(current);
+      }, 20);
+    }
+
+    // ============================================
+    // LOAD RECENT ACTIVITY (mock)
+    // ============================================
+    function loadActivity() {
+      const activities = [
+        { icon: 'person-plus', text: 'New user registered', detail: 'john@example.com', time: '5 min ago', color: 'success' },
+        { icon: 'ticket-perforated', text: 'New booking', detail: '2 tickets for Tech Conference', time: '12 min ago', color: 'primary' },
+        { icon: 'calendar-plus', text: 'Event created', detail: 'Jazz Night by Organiser', time: '1 hour ago', color: 'info' },
+        { icon: 'building', text: 'Venue updated', detail: 'KLCC Hall A capacity changed', time: '2 hours ago', color: 'warning' },
+        { icon: 'x-circle', text: 'Booking cancelled', detail: 'Booking #1024 by customer', time: '3 hours ago', color: 'danger' }
+      ];
+
+      const list = document.getElementById('activityList');
+      list.innerHTML = activities.map(a => `
+        <div class="list-group-item d-flex justify-content-between align-items-start border-0 px-0">
+          <div class="d-flex">
+            <div class="rounded-circle d-flex align-items-center justify-content-center me-3" 
+                 style="width: 36px; height: 36px; background-color: #fdf0f3;">
+              <i class="bi bi-${a.icon}" style="color: #d88a9b;"></i>
+            </div>
+            <div>
+              <div class="small fw-semibold">${a.text}</div>
+              <div class="small text-muted">${a.detail}</div>
+            </div>
+          </div>
+          <small class="text-muted">${a.time}</small>
+        </div>
+      `).join('');
+    }
+
+    // ============================================
+    // INIT
+    // ============================================
+    loadStats();
+    loadActivity();
+  </script>
+
+</body>
+</html>

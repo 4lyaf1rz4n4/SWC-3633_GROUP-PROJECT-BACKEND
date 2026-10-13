@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EventTix — Discover Amazing Events</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet" />
+  <link href="css/style.css" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+    <div class="container">
+      <a class="navbar-brand fw-bold fs-4" href="index.html">🎟️ EventTix</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav ms-auto align-items-lg-center">
+          <li class="nav-item"><a class="nav-link" href="#events">Events</a></li>
+          <li class="nav-item"><a class="nav-link" href="#categories">Categories</a></li>
+          <li class="nav-item"><a class="nav-link" href="#how">How It Works</a></li>
+          <li class="nav-item ms-lg-3">
+  <a class="btn btn-outline-light btn-sm" href="login.html">Login</a>
+</li>
+          <li class="nav-item ms-lg-2">
+            <a class="btn btn-primary btn-sm" href="register.html">Sign Up</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero-section">
+    <div class="container">
+      <div class="row align-items-center min-vh-75">
+        <div class="col-lg-6 text-center text-lg-start">
+          <span class="badge bg-light text-dark mb-3">🎉 #1 Event Platform in Malaysia</span>
+          <h1 class="display-3 fw-bold mb-3" style="color: #4a4a4a;">
+            Discover <span style="color: #d88a9b;">Amazing Events</span> Near You
+          </h1>
+          <p class="lead mb-4 text-muted">
+            Find concerts, conferences, workshops, and festivals — all in one place.
+            Book tickets instantly, secure your spot, and enjoy the show.
+          </p>
+          <div class="d-flex gap-3 justify-content-center justify-content-lg-start flex-wrap">
+            <a href="events.html" class="btn btn-primary btn-lg px-4">
+              <i class="bi bi-search"></i> Browse Events
+            </a>
+            <a href="#how" class="btn btn-outline-secondary btn-lg px-4">
+              <i class="bi bi-play-circle"></i> How It Works
+            </a>
+          </div>
+
+          <div class="d-flex gap-4 mt-4 justify-content-center justify-content-lg-start">
+            <div>
+              <div class="fw-bold fs-4" style="color: #d88a9b;">10K+</div>
+              <small class="text-muted">Events</small>
+            </div>
+            <div>
+              <div class="fw-bold fs-4" style="color: #d88a9b;">50K+</div>
+              <small class="text-muted">Users</small>
+            </div>
+            <div>
+              <div class="fw-bold fs-4" style="color: #d88a9b;">4.9★</div>
+              <small class="text-muted">Rating</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-6 text-center">
+          <div class="hero-image">
+            <i class="bi bi-ticket-perforated" style="font-size: 15rem; color: #f4d5dc;"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CATEGORIES -->
+  <section id="categories" class="py-5 bg-white">
+    <div class="container">
+      <div class="text-center mb-5">
+        <h2 class="fw-bold">Browse by Category</h2>
+        <p class="text-muted">Find events that match your interests</p>
+      </div>
+      <div class="row g-4">
+        <div class="col-6 col-md-3">
+          <a href="events.html" class="text-decoration-none">
+            <div class="category-card">
+              <i class="bi bi-music-note-beamed"></i>
+              <h6>Concerts</h6>
+            </div>
+          </a>
+        </div>
+        <div class="col-6 col-md-3">
+          <a href="events.html" class="text-decoration-none">
+            <div class="category-card">
+              <i class="bi bi-briefcase"></i>
+              <h6>Conferences</h6>
+            </div>
+          </a>
+        </div>
+        <div class="col-6 col-md-3">
+          <a href="events.html" class="text-decoration-none">
+            <div class="category-card">
+              <i class="bi bi-tools"></i>
+              <h6>Workshops</h6>
+            </div>
+          </a>
+        </div>
+        <div class="col-6 col-md-3">
+          <a href="events.html" class="text-decoration-none">
+            <div class="category-card">
+              <i class="bi bi-trophy"></i>
+              <h6>Sports</h6>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED EVENTS -->
+  <section id="events" class="py-5">
+    <div class="container">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <h2 class="fw-bold mb-0">Featured Events</h2>
+          <p class="text-muted mb-0">Hand-picked events for you</p>
+        </div>
+        <a href="events.html" class="btn btn-outline-primary">
+          View All <i class="bi bi-arrow-right"></i>
+        </a>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-12 col-md-6 col-lg-4">
+          <div class="card h-100 shadow-sm event-preview-card">
+            <div class="card-body">
+              <span class="badge bg-success mb-2">Available</span>
+              <h5 class="card-title">Tech Conference 2026</h5>
+              <p class="text-muted small mb-1"><i class="bi bi-calendar"></i> 15 Nov 2026</p>
+              <p class="text-muted small mb-3"><i class="bi bi-geo-alt"></i> KLCC Hall A</p>
+              <p class="fw-bold text-primary fs-5 mb-0">RM 150</p>
+            </div>
+            <div class="card-footer bg-white border-0">
+              <a href="event-detail.html?id=1" class="btn btn-primary w-100">View Details</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-4">
+          <div class="card h-100 shadow-sm event-preview-card">
+            <div class="card-body">
+              <span class="badge bg-warning text-dark mb-2">Few Left</span>
+              <h5 class="card-title">Rock Concert Night</h5>
+              <p class="text-muted small mb-1"><i class="bi bi-calendar"></i> 20 Nov 2026</p>
+              <p class="text-muted small mb-3"><i class="bi bi-geo-alt"></i> Stadium Merdeka</p>
+              <p class="fw-bold text-primary fs-5 mb-0">RM 200</p>
+            </div>
+            <div class="card-footer bg-white border-0">
+              <a href="event-detail.html?id=2" class="btn btn-primary w-100">View Details</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-4">
+          <div class="card h-100 shadow-sm event-preview-card">
+            <div class="card-body">
+              <span class="badge bg-success mb-2">Available</span>
+              <h5 class="card-title">Startup Pitch Day</h5>
+              <p class="text-muted small mb-1"><i class="bi bi-calendar"></i> 01 Dec 2026</p>
+              <p class="text-muted small mb-3"><i class="bi bi-geo-alt"></i> Cyberjaya Convention</p>
+              <p class="fw-bold text-primary fs-5 mb-0">Free</p>
+            </div>
+            <div class="card-footer bg-white border-0">
+              <a href="event-detail.html?id=3" class="btn btn-primary w-100">View Details</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how" class="py-5 bg-white">
+    <div class="container">
+      <div class="text-center mb-5">
+        <h2 class="fw-bold">How It Works</h2>
+        <p class="text-muted">Get your tickets in 3 simple steps</p>
+      </div>
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="step-card text-center">
+            <div class="step-icon"><i class="bi bi-search"></i></div>
+            <h5>1. Browse</h5>
+            <p class="text-muted">Explore hundreds of events near you.</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="step-card text-center">
+            <div class="step-icon"><i class="bi bi-ticket-perforated"></i></div>
+            <h5>2. Book</h5>
+            <p class="text-muted">Select your tickets and confirm in seconds.</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="step-card text-center">
+            <div class="step-icon"><i class="bi bi-emoji-smile"></i></div>
+            <h5>3. Enjoy</h5>
+            <p class="text-muted">Show your booking and enjoy the event!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section py-5">
+    <div class="container text-center">
+      <h2 class="fw-bold mb-3" style="color: #4a4a4a;">Ready to Book Your Next Event?</h2>
+      <p class="lead text-muted mb-4">Join thousands of users discovering amazing events every day.</p>
+      <a href="register.html" class="btn btn-primary btn-lg px-5">
+        Get Started <i class="bi bi-arrow-right"></i>
+      </a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="bg-dark text-white py-5">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-md-4">
+          <h5 class="fw-bold mb-3">🎟️ EventTix</h5>
+          <p class="text-muted">Malaysia's #1 event platform. Discover, book, and enjoy amazing events.</p>
+        </div>
+        <div class="col-md-2">
+          <h6 class="fw-bold mb-3">Platform</h6>
+          <ul class="list-unstyled">
+            <li><a href="events.html" class="text-muted text-decoration-none">Events</a></li>
+            <li><a href="register.html" class="text-muted text-decoration-none">Sign Up</a></li>
+            <li><a href="login.html" class="text-muted text-decoration-none">Login</a></li>
+          </ul>
+        </div>
+        <div class="col-md-2">
+          <h6 class="fw-bold mb-3">Company</h6>
+          <ul class="list-unstyled">
+            <li><a href="#" class="text-muted text-decoration-none">About</a></li>
+            <li><a href="#" class="text-muted text-decoration-none">Contact</a></li>
+            <li><a href="#" class="text-muted text-decoration-none">Privacy</a></li>
+          </ul>
+        </div>
+        <div class="col-md-4">
+          <h6 class="fw-bold mb-3">Follow Us</h6>
+          <div class="d-flex gap-3 fs-4">
+            <a href="#" class="text-muted"><i class="bi bi-facebook"></i></a>
+            <a href="#" class="text-muted"><i class="bi bi-instagram"></i></a>
+            <a href="#" class="text-muted"><i class="bi bi-twitter"></i></a>
+            <a href="#" class="text-muted"><i class="bi bi-tiktok"></i></a>
+          </div>
+        </div>
+      </div>
+      <hr class="border-secondary my-4" />
+      <p class="text-center text-muted mb-0 small">
+        © 2026 EventTix. All rights reserved. Built with ❤️ in Malaysia.
+      </p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AEvent — Login</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <h1>🎟️ AEvent — Event Ticketing</h1>
+    </header>
+
+    <div class="container">
+        <div class="form-container">
+            <h2 style="text-align:center; margin-bottom: 0.5rem;">Welcome Back</h2>
+            <p style="text-align:center; color:#7f8c8d; margin-bottom:1.5rem; font-size:0.9rem;">
+                Log in to your account
+            </p>
+
+            <div id="alertBox"></div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="email" required placeholder="your@email.com" autocomplete="email" />
+                </div>
+
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="password" required placeholder="••••••••" autocomplete="current-password" />
+                </div>
+
+                <button type="submit" class="btn" style="width:100%; margin-top: 1rem;">
+                    Login
+                </button>
+            </form>
+
+            <p style="text-align:center; margin-top:1.5rem; font-size:0.9rem;">
+                Don't have an account?
+                <a href="register.html" style="color:#3498db; text-decoration:none; font-weight:500;">
+                    Sign up
+                </a>
+            </p>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        async function handleLogin(e) {
+            e.preventDefault();
+
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+
+            showAlert('alertBox', 'Logging in...', 'info');
+
+            try {
+                const result = await apiCall('/auth/login', 'POST', { email, password });
+
+                // Store user info in localStorage
+                localStorage.setItem('user_email', result.data.email);
+                localStorage.setItem('user_name', result.data.name);
+                localStorage.setItem('user_role', result.data.role);
+                localStorage.setItem('user_id', result.data.id);
+
+                showAlert('alertBox', `✅ Welcome back, ${result.data.name}!`, 'success');
+
+                // Redirect by role
+                setTimeout(() => {
+                    const role = result.data.role;
+                    if (role === 'customer') window.location.href = 'customer.html';
+                    else if (role === 'organiser') window.location.href = 'organiser.html';
+                    else if (role === 'administrator') window.location.href = 'admin.html';
+                    else window.location.href = 'customer.html';
+                }, 800);
+
+            } catch (err) {
+                showAlert('alertBox', '❌ ' + err.message, 'error');
+            }
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', handleLogin);
+
+        // If already logged in, redirect based on role
+        const existingRole = localStorage.getItem('user_role');
+        if (existingRole) {
+            if (existingRole === 'customer') window.location.href = 'customer.html';
+            else if (existingRole === 'organiser') window.location.href = 'organiser.html';
+            else if (existingRole === 'administrator') window.location.href = 'admin.html';
+        }
+    </script>
+</body>
+</html>

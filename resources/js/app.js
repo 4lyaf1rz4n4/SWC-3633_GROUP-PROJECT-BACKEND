@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 
 let bookingEventId = null;
 
@@ -173,3 +174,6 @@ $('bookingForm').addEventListener('submit', function (event) {
 
     window.location.href = "{{ url('/bookings') }}";
 });
+=======
+//
+>>>>>>> origin/main

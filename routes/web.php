@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 
 <?php
 
@@ -25,10 +26,16 @@ use App\Http\Controllers\AdminUsersApiController;
 | PUBLIC ROUTES
 |--------------------------------------------------------------------------
 */
+=======
+<?php
+
+use Illuminate\Support\Facades\Route;
+>>>>>>> origin/main
 
 Route::get('/', function () {
     return view('welcome');
 });
+<<<<<<< HEAD
 
 /*
 |--------------------------------------------------------------------------
@@ -583,3 +590,5 @@ Route::middleware(['auth', 'role:customer'])
         ->name('customer.payment.receipt');
 
     });
+=======
+>>>>>>> origin/main

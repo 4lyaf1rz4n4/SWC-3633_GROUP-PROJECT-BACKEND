@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 
 <?php
 
@@ -28,3 +29,10 @@ Route::middleware(['auth:sanctum', 'role:administrator'])
             ]);
 
     });
+=======
+<?php
+
+use Illuminate\Support\Facades\Route;
+
+// Routes will be added here
+>>>>>>> origin/main
