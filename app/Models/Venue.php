@@ -20,13 +20,12 @@ class Venue extends Model
         'created_by',
     ];
 
+    protected $casts = [
+        'capacity' => 'integer',
+    ];
+
     public function creator()
     {
         return $this->belongsTo(User::class, 'created_by');
-    }
-
-    public function events()
-    {
-        return $this->hasMany(Event::class, 'venue_id');
     }
 }
