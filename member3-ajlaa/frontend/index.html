@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Event Ticketing — Login</title>
+    <title>AEvent — Login</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -13,59 +13,81 @@
 
     <div class="container">
         <div class="form-container">
-            <h2 style="text-align:center; margin-bottom: 1.5rem;">Welcome</h2>
-            <p style="text-align:center; color:#7f8c8d; margin-bottom:1.5rem;">
-                Select your role to continue
+            <h2 style="text-align:center; margin-bottom: 0.5rem;">Welcome Back</h2>
+            <p style="text-align:center; color:#7f8c8d; margin-bottom:1.5rem; font-size:0.9rem;">
+                Log in to your account
             </p>
 
-            <div class="form-group">
-                <label>Your Name</label>
-                <input type="text" id="userName" placeholder="e.g., Ajlaa" />
-            </div>
+            <div id="alertBox"></div>
 
-            <div class="form-group">
-                <label>Select Role</label>
-                <select id="roleSelect">
-                    <option value="">-- Choose a role --</option>
-                    <option value="customer">Customer — Browse events, book tickets</option>
-                    <option value="organiser">Organiser — Create events, manage tickets</option>
-                    <option value="admin">Administrator — View all records</option>
-                </select>
-            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="email" required placeholder="your@email.com" autocomplete="email" />
+                </div>
 
-            <button class="btn" style="width:100%; margin-top: 1rem;" onclick="login()">
-                Continue →
-            </button>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="password" required placeholder="••••••••" autocomplete="current-password" />
+                </div>
 
-            <p style="text-align:center; margin-top:1.5rem; font-size:0.8rem; color:#95a5a6;">
-                Note: Simplified role selector. Full JWT authentication is handled by the shared backend.
+                <button type="submit" class="btn" style="width:100%; margin-top: 1rem;">
+                    Login
+                </button>
+            </form>
+
+            <p style="text-align:center; margin-top:1.5rem; font-size:0.9rem;">
+                Don't have an account?
+                <a href="register.html" style="color:#3498db; text-decoration:none; font-weight:500;">
+                    Sign up
+                </a>
             </p>
         </div>
     </div>
 
     <script src="js/api.js"></script>
-    <script src="js/auth.js"></script>
     <script>
-        function login() {
-            const name = document.getElementById('userName').value.trim();
-            const role = document.getElementById('roleSelect').value;
+        async function handleLogin(e) {
+            e.preventDefault();
 
-            if (!role) { alert('Please select a role'); return; }
-            if (!name) { alert('Please enter your name'); return; }
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
 
-            setRole(role, name);
+            showAlert('alertBox', 'Logging in...', 'info');
 
-            if (role === 'customer') window.location.href = 'customer.html';
-            else if (role === 'organiser') window.location.href = 'organiser.html';
-            else if (role === 'admin') window.location.href = 'admin.html';
+            try {
+                const result = await apiCall('/auth/login', 'POST', { email, password });
+
+                // Store user info in localStorage
+                localStorage.setItem('user_email', result.data.email);
+                localStorage.setItem('user_name', result.data.name);
+                localStorage.setItem('user_role', result.data.role);
+                localStorage.setItem('user_id', result.data.id);
+
+                showAlert('alertBox', `✅ Welcome back, ${result.data.name}!`, 'success');
+
+                // Redirect by role
+                setTimeout(() => {
+                    const role = result.data.role;
+                    if (role === 'customer') window.location.href = 'customer.html';
+                    else if (role === 'organiser') window.location.href = 'organiser.html';
+                    else if (role === 'administrator') window.location.href = 'admin.html';
+                    else window.location.href = 'customer.html';
+                }, 800);
+
+            } catch (err) {
+                showAlert('alertBox', '❌ ' + err.message, 'error');
+            }
         }
 
-        // Auto-redirect if already logged in
-        const existingRole = getRole();
+        document.getElementById('loginForm').addEventListener('submit', handleLogin);
+
+        // If already logged in, redirect based on role
+        const existingRole = localStorage.getItem('user_role');
         if (existingRole) {
             if (existingRole === 'customer') window.location.href = 'customer.html';
             else if (existingRole === 'organiser') window.location.href = 'organiser.html';
-            else if (existingRole === 'admin') window.location.href = 'admin.html';
+            else if (existingRole === 'administrator') window.location.href = 'admin.html';
         }
     </script>
 </body>

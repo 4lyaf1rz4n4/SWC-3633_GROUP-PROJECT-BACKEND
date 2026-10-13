@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AEvent — Sign Up</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <h1>🎟️ AEvent — Event Ticketing</h1>
+    </header>
+
+    <div class="container">
+        <div class="form-container">
+            <h2 style="text-align:center; margin-bottom: 0.5rem;">Create Account</h2>
+            <p style="text-align:center; color:#7f8c8d; margin-bottom:1.5rem; font-size:0.9rem;">
+                Sign up as a Customer to browse and book venues
+            </p>
+
+            <div id="alertBox"></div>
+
+            <form id="registerForm">
+                <div class="form-group">
+                    <label>Full Name *</label>
+                    <input type="text" id="name" required placeholder="e.g., Ajlaa Halim" />
+                </div>
+
+                <div class="form-group">
+                    <label>Email Address *</label>
+                    <input type="email" id="email" required placeholder="your@email.com" autocomplete="email" />
+                </div>
+
+                <div class="form-group">
+                    <label>Password *</label>
+                    <input type="password" id="password" required placeholder="At least 6 characters" minlength="6" autocomplete="new-password" />
+                </div>
+
+                <div class="form-group">
+                    <label>Confirm Password *</label>
+                    <input type="password" id="password_confirmation" required placeholder="Re-enter password" minlength="6" autocomplete="new-password" />
+                </div>
+
+                <p style="font-size:0.85rem; color:#95a5a6; margin-bottom:1rem;">
+                    ℹ️ New accounts are created as <strong>Customer</strong>. Contact an administrator to be upgraded to Organiser or Admin.
+                </p>
+
+                <button type="submit" class="btn btn-success" style="width:100%; margin-top: 1rem;">
+                    Create Account
+                </button>
+            </form>
+
+            <p style="text-align:center; margin-top:1.5rem; font-size:0.9rem;">
+                Already have an account?
+                <a href="index.html" style="color:#3498db; text-decoration:none; font-weight:500;">
+                    Log in
+                </a>
+            </p>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        async function handleRegister(e) {
+            e.preventDefault();
+
+            const name = document.getElementById('name').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const passwordConfirmation = document.getElementById('password_confirmation').value;
+
+            // Client-side validation
+            if (password !== passwordConfirmation) {
+                showAlert('alertBox', '❌ Passwords do not match', 'error');
+                return;
+            }
+
+            if (password.length < 6) {
+                showAlert('alertBox', '❌ Password must be at least 6 characters', 'error');
+                return;
+            }
+
+            showAlert('alertBox', 'Creating your account...', 'info');
+
+            try {
+                const result = await apiCall('/auth/register', 'POST', {
+                    name,
+                    email,
+                    password,
+                    password_confirmation: passwordConfirmation,
+                    role: 'customer'   // Always customer
+                });
+
+                showAlert('alertBox', `✅ Account created! Redirecting to login...`, 'success');
+
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1500);
+
+            } catch (err) {
+                let msg = err.message;
+                if (err.errors) {
+                    msg = Object.values(err.errors).flat().join(' • ');
+                }
+                showAlert('alertBox', '❌ ' + msg, 'error');
+            }
+        }
+
+        document.getElementById('registerForm').addEventListener('submit', handleRegister);
+    </script>
+</body>
+</html>

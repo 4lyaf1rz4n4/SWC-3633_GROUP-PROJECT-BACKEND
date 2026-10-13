@@ -1,21 +1,33 @@
-// Simplified role-based login (placeholder until Member 1's JWT is ready)
-function setRole(role, name = '') {
-    localStorage.setItem('role', role);
-    localStorage.setItem('user_name', name || role);
-}
-
-function getRole() {
-    return localStorage.getItem('role');
-}
+// Auth helpers — role-based access
 
 function getUserName() {
     return localStorage.getItem('user_name') || 'User';
 }
 
+function getUserEmail() {
+    return localStorage.getItem('user_email') || '';
+}
+
+function getUserRole() {
+    return localStorage.getItem('user_role') || '';
+}
+
+function getUserId() {
+    return localStorage.getItem('user_id') || '';
+}
+
+// Map role names — DB uses 'administrator', pages use 'admin'
 function requireRole(expectedRole) {
-    const role = getRole();
-    if (role !== expectedRole) {
-        alert(`Please log in as ${expectedRole} first.`);
+    const userRole = getUserRole();
+
+    // Handle administrator vs admin naming
+    const roleMatches =
+        userRole === expectedRole ||
+        (expectedRole === 'admin' && userRole === 'administrator') ||
+        (expectedRole === 'administrator' && userRole === 'admin');
+
+    if (!roleMatches) {
+        alert(`Access denied. This page requires ${expectedRole} role.`);
         window.location.href = 'index.html';
         return false;
     }
@@ -23,7 +35,9 @@ function requireRole(expectedRole) {
 }
 
 function logout() {
-    localStorage.removeItem('role');
+    localStorage.removeItem('user_email');
     localStorage.removeItem('user_name');
+    localStorage.removeItem('user_role');
+    localStorage.removeItem('user_id');
     window.location.href = 'index.html';
 }
