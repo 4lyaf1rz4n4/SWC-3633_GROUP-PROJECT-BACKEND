@@ -25,11 +25,3 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
-
-# Laravel runtime
-/storage/framework/cache/data/*
-/storage/framework/views/*.php
-/storage/logs/*.log
-/database/database.sqlite
-/public/build
-/.claude
