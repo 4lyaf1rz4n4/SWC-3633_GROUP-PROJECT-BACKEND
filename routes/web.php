@@ -442,6 +442,40 @@ Route::middleware(['auth', 'role:organiser'])
         'destroy'
     ])->name('organiser.manage-events.destroy');
 
+/*
+        |--------------------------------------------------------------------------
+        | ROUTE VIEW, EDIT & UPDATE MELALUI DASHBOARD CONTROLLER
+        |--------------------------------------------------------------------------
+        */
+        Route::get('/organiser/events/{id}/view', [
+            OrganiserDashboardController::class, 
+            'showEvent'
+        ])->name('organiser.events.view');
+
+        Route::get('/organiser/events/{id}/edit', [
+            OrganiserDashboardController::class, 
+            'editEvent'
+        ])->name('organiser.events.edit');
+
+        Route::put('/organiser/events/{id}', [
+            OrganiserDashboardController::class, 
+            'updateEvent'
+        ])->name('organiser.events.update');
+
+Route::get('/organiser/events/{id}/json', function ($id) {
+    $event = \App\Models\Event::with('venue')->findOrFail($id);
+    return response()->json($event);
+});
+
+Route::get('/organiser/events/{id}/json', function ($id) {
+    $event = \App\Models\Event::with('venue')->findOrFail($id);
+    $venues = \App\Models\Venue::all();
+    
+    return response()->json([
+        'event' => $event,
+        'venues' => $venues
+    ]);
+});
 
 /*
 |--------------------------------------------------------------------------

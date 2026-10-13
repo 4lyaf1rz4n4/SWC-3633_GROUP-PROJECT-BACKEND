@@ -670,6 +670,13 @@
             padding: 25px 2px 0;
         }
 
+        /* ADDITIONAL ORGANISER MODULES */
+        .availability-track {height:9px;background:var(--pale-blue);border-radius:30px;overflow:hidden;min-width:110px;}
+        .availability-fill {height:100%;background:var(--navy);border-radius:30px;}
+        .availability-meta {display:flex;justify-content:space-between;gap:12px;margin-top:7px;font-size:11px;color:var(--muted);}
+        .schedule-time {font-weight:700;color:var(--navy);}
+        .module-note {font-size:12px;color:var(--muted);line-height:1.7;margin-bottom:18px;}
+
         /* RESPONSIVE */
 
         @media (max-width: 1100px) {
@@ -980,6 +987,16 @@
                 <span>Create Event</span>
             </a>
 
+            <a href="#event-schedule" class="nav-link" data-page="event-schedule">
+                <span>◷</span>
+                <span>Event Schedule</span>
+            </a>
+
+            <a href="#ticket-availability" class="nav-link" data-page="ticket-availability">
+                <span>◫</span>
+                <span>Ticket Availability</span>
+            </a>
+
             <a href="{{ url('/bookings') }}" class="nav-link" data-page="bookings">
                 <span>▤</span>
                 <span>Bookings &amp; Tickets</span>
@@ -1251,21 +1268,23 @@
 <td>
     <div style="display:flex; align-items:center; gap:8px;">
 
-        {{-- VIEW EVENT --}}
-        <button type="button"
-                class="secondary-btn"
-                style="padding:7px 10px;"
-                onclick="viewEvent({{ $event->id }})">
-            View
-        </button>
+     <div style="display:flex; align-items:center; gap:8px;">
 
-        {{-- EDIT EVENT --}}
-        <button type="button"
-                class="primary-btn"
-                style="padding:7px 10px;"
-                onclick="editEvent({{ $event->id }})">
-            Edit
-        </button>
+                  <button type="button" 
+        onclick="openViewModal({{ $event->id }})"
+        class="secondary-btn" 
+        style="padding: 7px 10px; cursor: pointer; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 4px;">
+    View
+</button>
+
+<button type="button" 
+        onclick="openEditModal({{ $event->id }})"
+        class="primary-btn" 
+        style="padding: 7px 10px; cursor: pointer; background: #1e293b; color: white; border: none; border-radius: 4px;">
+    Edit
+</button>
+
+                   
 
         {{-- DELETE EVENT --}}
         <form action="{{ route('organiser.manage-events.destroy', $event->id) }}"
@@ -1603,6 +1622,84 @@
 </section>
 
 
+        {{-- EVENT SCHEDULE: READ-ONLY OVERVIEW OF ORGANISER EVENTS --}}
+        <section class="module-page" id="page-event-schedule">
+            <div class="module-heading">
+                <h2>Event Schedule</h2>
+                <p>Review dates, times and venues for the events you organise.</p>
+            </div>
+            <div class="module-card">
+                <div class="section-actions" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px;">
+                    <h3 style="margin:0;">Scheduled Events</h3>
+                    <button type="button" class="primary-btn" onclick="showPage('create-event')">+ Create Event</button>
+                </div>
+                <p class="module-note">To change an event's date, start time, end time or venue, open My Events and select Edit.</p>
+                <div class="table-wrap">
+                    <table class="module-table">
+                        <thead><tr><th>Event</th><th>Date</th><th>Start Time</th><th>End Time</th><th>Venue</th><th>Status</th><th>Action</th></tr></thead>
+                        <tbody>
+                            @forelse(($myEvents ?? collect())->sortBy('event_date') as $event)
+                                <tr>
+                                    <td><strong>{{ $event->event_name }}</strong></td>
+                                    <td>{{ $event->event_date ? \Carbon\Carbon::parse($event->event_date)->format('d M Y') : 'Not set' }}</td>
+                                    <td class="schedule-time">{{ $event->start_time ? \Carbon\Carbon::parse($event->start_time)->format('h:i A') : 'Not set' }}</td>
+                                    <td class="schedule-time">{{ $event->end_time ? \Carbon\Carbon::parse($event->end_time)->format('h:i A') : 'Not set' }}</td>
+                                    <td>{{ $event->venue_id ?? '' }}</td>
+                                    <td><span class="status-badge">{{ ucfirst($event->status ?? 'Draft') }}</span></td>
+                                    <td><button type="button" class="secondary-btn" onclick="showPage('my-events')">Manage</button></td>
+                                </tr>
+                            @empty
+                                <tr><td colspan="7"><div class="empty-state"><strong>No scheduled events</strong>Create an event to see its schedule here.</div></td></tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        {{-- TICKET AVAILABILITY: READ-ONLY OVERVIEW OF ORGANISER EVENTS --}}
+        <section class="module-page" id="page-ticket-availability">
+            <div class="module-heading">
+                <h2>Ticket Availability</h2>
+                <p>Monitor ticket capacity and remaining availability for your events.</p>
+            </div>
+            <div class="module-card">
+                <h3>Tickets by Event</h3>
+                <p class="module-note">To update ticket capacity, open My Events and select Edit. Availability is based on the latest event data.</p>
+                <div class="table-wrap">
+                    <table class="module-table">
+                        <thead><tr><th>Event</th><th>Total Tickets</th><th>Available</th><th>Booked / Used</th><th>Availability</th><th>Status</th><th>Action</th></tr></thead>
+                        <tbody>
+                            @forelse(($myEvents ?? collect()) as $event)
+                                @php
+                                    $capacity = max(0, (int) ($event->total_tickets ?? 0));
+                                    $remaining = min($capacity, max(0, (int) ($event->available_tickets ?? $capacity)));
+                                    $used = $capacity - $remaining;
+                                    $percent = $capacity > 0 ? round(($remaining / $capacity) * 100) : 0;
+                                @endphp
+                                <tr>
+                                    <td><strong>{{ $event->event_name }}</strong></td>
+                                    <td>{{ number_format($capacity) }}</td>
+                                    <td>{{ number_format($remaining) }}</td>
+                                    <td>{{ number_format($used) }}</td>
+                                    <td>
+                                        <div class="availability-track" role="progressbar" aria-label="Available tickets" aria-valuenow="{{ $percent }}" aria-valuemin="0" aria-valuemax="100">
+                                            <div class="availability-fill" style="width:{{ $percent }}%;"></div>
+                                        </div>
+                                        <div class="availability-meta"><span>{{ $percent }}% remaining</span></div>
+                                    </td>
+                                    <td><span class="status-badge">{{ $capacity === 0 ? 'No capacity' : ($remaining === 0 ? 'Sold Out' : 'Available') }}</span></td>
+                                    <td><button type="button" class="secondary-btn" onclick="showPage('my-events')">Manage</button></td>
+                                </tr>
+                            @empty
+                                <tr><td colspan="7"><div class="empty-state"><strong>No ticket records</strong>Create an event to view ticket availability here.</div></td></tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
         {{-- BOOKINGS AND TICKETS --}}
         <section class="module-page" id="page-bookings">
 
@@ -1801,6 +1898,8 @@
             dashboard: 'Organiser Dashboard',
             'my-events': 'My Events',
             'create-event': 'Create Event',
+            'event-schedule': 'Event Schedule',
+            'ticket-availability': 'Ticket Availability',
             bookings: 'Bookings & Tickets',
             'reports-profile': 'Reports & Profile'
         };
@@ -1815,6 +1914,8 @@
             dashboard: 'Dashboard',
             'my-events': 'My Events',
             'create-event': 'Create Event',
+            'event-schedule': 'Event Schedule',
+            'ticket-availability': 'Ticket Availability',
             bookings: 'Bookings & Tickets',
             'reports-profile': 'Reports & Profile'
         };
@@ -1872,6 +1973,202 @@ if (createEventForm) {
 }
 
 </script>
+
+<!-- MODAL POPUP VIEW EVENT -->
+<div id="viewEventModal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); align-items: center; justify-content: center;">
+    <div style="background: #fff; width: 100%; max-width: 600px; padding: 24px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.2); position: relative;">
+        
+        <h2 style="color: #102A43; margin-top: 0; margin-bottom: 20px;">Event Details</h2>
+        
+        <div id="modalEventContent">
+            <!-- Data event akan masuk secara automatik di sini melalui AJAX/JS -->
+            <p style="text-align: center; color: #64748b;">Loading...</p>
+        </div>
+
+        <div style="text-align: right; margin-top: 24px;">
+            <button type="button" onclick="closeViewModal()" style="padding: 8px 16px; background: #e2e8f0; border: none; border-radius: 6px; cursor: pointer; font-weight: 500;">Close</button>
+        </div>
+
+    </div>
+</div>
+
+<!-- SCRIPT JS UNTUK KAWAL POPUP -->
+<script>
+function openViewModal(eventId) {
+    const modal = document.getElementById('viewEventModal');
+    const contentDiv = document.getElementById('modalEventContent');
+    
+    modal.style.display = 'flex';
+    contentDiv.innerHTML = '<p style="text-align: center; color: #64748b;">Loading event data...</p>';
+
+    fetch(`/organiser/events/${eventId}/json?t=` + new Date().getTime())
+        .then(response => response.json())
+        .then(res => {
+            // Sokong format sama ada data terus atau dibungkus dalam res.event
+            const event = res.event || res; 
+
+            contentDiv.innerHTML = `
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr><td style="padding: 8px; font-weight: bold; width: 35%;">Event Name:</td><td style="padding: 8px;">${event.event_name || 'N/A'}</td></tr>
+                    <tr><td style="padding: 8px; font-weight: bold;">Description:</td><td style="padding: 8px;">${event.description || 'N/A'}</td></tr>
+                    <tr><td style="padding: 8px; font-weight: bold;">Category:</td><td style="padding: 8px;">${event.category || 'N/A'}</td></tr>
+                    <tr><td style="padding: 8px; font-weight: bold;">Venue:</td><td style="padding: 8px;">${event.venue ? event.venue.venue_name : 'Not Assigned'}</td></tr>
+                    <tr><td style="padding: 8px; font-weight: bold;">Date:</td><td style="padding: 8px;">${event.event_date || 'N/A'}</td></tr>
+                    <tr><td style="padding: 8px; font-weight: bold;">Ticket Price:</td><td style="padding: 8px;">RM ${event.ticket_price ? parseFloat(event.ticket_price).toFixed(2) : '0.00'}</td></tr>
+                    <tr><td style="padding: 8px; font-weight: bold;">Total Tickets:</td><td style="padding: 8px;">${event.total_tickets || '0'}</td></tr>
+                    <tr><td style="padding: 8px; font-weight: bold;">Status:</td><td style="padding: 8px; text-transform: capitalize;">${event.status || 'N/A'}</td></tr>
+                </table>
+            `;
+        })
+        .catch(error => {
+            contentDiv.innerHTML = '<p style="color: #dc2626; text-align: center;">Gagal memuatkan data terkini.</p>';
+        });
+}
+
+function closeViewModal() {
+    document.getElementById('viewEventModal').style.display = 'none';
+}
+</script>
+    // Ambil data event secara AJAX dari route
+    fetch(`/organiser/events/${eventId}/json`)
+        .then(response => response.json())
+        .then(data => {
+            contentDiv.innerHTML = `
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr><td style="padding: 8px; font-weight: bold; width: 35%;">Event Name:</td><td style="padding: 8px;">${data.event_name}</td></tr>
+                    <tr><td style="padding: 8px; font-weight: bold;">Description:</td><td style="padding: 8px;">${data.description || 'N/A'}</td></tr>
+                    <tr><td style="padding: 8px; font-weight: bold;">Category:</td><td style="padding: 8px;">${data.category || 'N/A'}</td></tr>
+                    <tr><td style="padding: 8px; font-weight: bold;">Venue:</td><td style="padding: 8px;">${data.venue ? data.venue.venue_name : 'Not Assigned'}</td></tr>
+                    <tr><td style="padding: 8px; font-weight: bold;">Date:</td><td style="padding: 8px;">${data.event_date}</td></tr>
+                    <tr><td style="padding: 8px; font-weight: bold;">Ticket Price:</td><td style="padding: 8px;">RM ${parseFloat(data.ticket_price).toFixed(2)}</td></tr>
+                    <tr><td style="padding: 8px; font-weight: bold;">Total Tickets:</td><td style="padding: 8px;">${data.total_tickets}</td></tr>
+                    <tr><td style="padding: 8px; font-weight: bold;">Status:</td><td style="padding: 8px; text-transform: capitalize;">${data.status}</td></tr>
+                </table>
+            `;
+        })
+        .catch(error => {
+            contentDiv.innerHTML = '<p style="color: #dc2626; text-align: center;">Failed to load event details.</p>';
+        });
+}
+
+function closeViewModal() {
+    document.getElementById('viewEventModal').style.display = 'none';
+}
+</script>
+
+<script>
+function openEditModal(eventId) {
+    const modal = document.getElementById('editEventModal');
+    const form = document.getElementById('editEventForm');
+    
+    // Set Action URL pada form mengikut ID event
+    form.action = `/organiser/events/${eventId}`;
+    
+    // Tarik data event dan senarai venue dari server
+    fetch(`/organiser/events/${eventId}/json`)
+        .then(response => response.json())
+        .then(data => {
+            // Masukkan data ke dalam input borang
+            document.getElementById('edit_event_name').value = data.event.event_name || '';
+            document.getElementById('edit_description').value = data.event.description || '';
+            document.getElementById('edit_category').value = data.event.category || 'Other';
+            document.getElementById('edit_event_date').value = data.event.event_date || '';
+            document.getElementById('edit_ticket_price').value = data.event.ticket_price || '';
+            document.getElementById('edit_total_tickets').value = data.event.total_tickets || '';
+            document.getElementById('edit_status').value = data.event.status || 'draft';
+            
+            // Masukkan pilihan venue ke dalam dropdown
+            const venueSelect = document.getElementById('edit_venue_id');
+            venueSelect.innerHTML = '';
+            data.venues.forEach(venue => {
+                const selected = venue.id == data.event.venue_id ? 'selected' : '';
+                venueSelect.innerHTML += `<option value="${venue.id}" ${selected}>${venue.venue_name}</option>`;
+            });
+
+            modal.style.display = 'flex';
+        })
+        .catch(error => {
+            alert('Gagal memuatkan data event untuk dikemaskini.');
+        });
+}
+
+function closeEditModal() {
+    document.getElementById('editEventModal').style.display = 'none';
+}
+</script>
+
+<!-- MODAL POPUP EDIT EVENT -->
+<div id="editEventModal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); align-items: center; justify-content: center;">
+    <div style="background: #fff; width: 100%; max-width: 650px; padding: 24px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.2); position: relative; max-height: 90vh; overflow-y: auto;">
+        
+        <h2 style="color: #102A43; margin-top: 0; margin-bottom: 20px;">Edit Event</h2>
+        
+        <form id="editEventForm" method="POST">
+            @csrf
+            @method('PUT')
+
+            <div style="margin-bottom: 12px;">
+                <label style="display:block; margin-bottom: 4px; font-weight:bold; font-size:13px;">Event Name *</label>
+                <input type="text" id="edit_event_name" name="event_name" required style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px;">
+            </div>
+
+            <div style="margin-bottom: 12px;">
+                <label style="display:block; margin-bottom: 4px; font-weight:bold; font-size:13px;">Description</label>
+                <textarea id="edit_description" name="description" rows="3" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px;"></textarea>
+            </div>
+
+            <div style="margin-bottom: 12px;">
+                <label style="display:block; margin-bottom: 4px; font-weight:bold; font-size:13px;">Category</label>
+                <select id="edit_category" name="category" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px;">
+                    <option value="Conference">Conference</option>
+                    <option value="Workshop">Workshop</option>
+                    <option value="Concert">Concert</option>
+                    <option value="Seminar">Seminar</option>
+                    <option value="Sports">Sports</option>
+                    <option value="Exhibition">Exhibition</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <div style="margin-bottom: 12px;">
+                <label style="display:block; margin-bottom: 4px; font-weight:bold; font-size:13px;">Venue *</label>
+                <select id="edit_venue_id" name="venue_id" required style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px;">
+                    <!-- Senarai venue akan dimasukkan melalui JavaScript -->
+                </select>
+            </div>
+
+            <div style="margin-bottom: 12px;">
+                <label style="display:block; margin-bottom: 4px; font-weight:bold; font-size:13px;">Event Date *</label>
+                <input type="date" id="edit_event_date" name="event_date" required style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px;">
+            </div>
+
+            <div style="margin-bottom: 12px;">
+                <label style="display:block; margin-bottom: 4px; font-weight:bold; font-size:13px;">Ticket Price (RM) *</label>
+                <input type="number" step="0.01" id="edit_ticket_price" name="ticket_price" required style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px;">
+            </div>
+
+            <div style="margin-bottom: 12px;">
+                <label style="display:block; margin-bottom: 4px; font-weight:bold; font-size:13px;">Total Tickets *</label>
+                <input type="number" id="edit_total_tickets" name="total_tickets" required style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px;">
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display:block; margin-bottom: 4px; font-weight:bold; font-size:13px;">Status *</label>
+                <select id="edit_status" name="status" required style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px;">
+                    <option value="draft">Draft</option>
+                    <option value="published">Published</option>
+                    <option value="cancelled">Cancelled</option>
+                </select>
+            </div>
+
+            <div style="text-align: right; display:flex; justify-content:flex-end; gap:8px;">
+                <button type="button" onclick="closeEditModal()" style="padding: 8px 16px; background: #e2e8f0; border: none; border-radius: 6px; cursor: pointer;">Cancel</button>
+                <button type="submit" style="padding: 8px 16px; background: #1e293b; color: #fff; border: none; border-radius: 6px; cursor: pointer;">Update Event</button>
+            </div>
+        </form>
+
+    </div>
+</div>
 
 </body>
 </html>

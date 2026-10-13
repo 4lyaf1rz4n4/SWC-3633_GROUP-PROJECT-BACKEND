@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use App\Models\Event;
+use App\Models\Venue;
+use Illuminate\Http\Request;
 
 class OrganiserDashboardController extends Controller
 {
@@ -130,5 +133,39 @@ $venues = DB::table('venues')
             'bookings',
             'venues'
         ));
+
+
     }
+
+public function showEvent($id)
+    {
+        $event = \App\Models\Event::with('venue')->where('id', $id)->firstOrFail();
+        return view('organiser.events-view', compact('event'));
+    }
+
+    public function editEvent($id)
+    {
+        $event = \App\Models\Event::where('id', $id)->firstOrFail();
+        $venues = \App\Models\Venue::all();
+        return view('organiser.events-edit', compact('event', 'venues'));
+    }
+
+    public function updateEvent(\Illuminate\Http\Request $request, $id)
+    {
+        $event = \App\Models\Event::where('id', $id)->firstOrFail();
+
+        $request->validate([
+            'event_name' => 'required|string|max:255',
+            'venue_id'   => 'required',
+            'event_date' => 'required|date',
+            'ticket_price' => 'required|numeric|min:0',
+            'total_tickets' => 'required|integer|min:1',
+            'status'     => 'required|in:draft,published,cancelled',
+        ]);
+
+        $event->update($request->all());
+
+        return redirect()->route('organiser.dashboard')->with('success', 'Event successfully updated!');
+    }
+
 }

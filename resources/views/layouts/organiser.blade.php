@@ -3,172 +3,39 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-
-    <title>@yield('title', 'Organiser Workspace') | AEvent</title>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap"
-          rel="stylesheet">
-
-    <link rel="stylesheet"
-          href="{{ asset('css/organiser-workspace.css') }}">
-
-    <link rel="stylesheet"
-          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-
-    @stack('styles')
+    <title>Organiser Dashboard - SWC Project</title>
+    <!-- Masukkan CSS atau Tailwind/Bootstrap jika projek anda guna -->
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f8fafc; margin: 0; padding: 0; color: #334155; }
+        .organiser-navbar { background-color: #1e293b; color: #fff; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; }
+        .organiser-navbar a { color: #cbd5e1; text-decoration: none; margin-left: 20px; font-size: 14px; }
+        .organiser-navbar a:hover { color: #fff; }
+        .container { max-width: 1000px; margin: 30px auto; padding: 20px; }
+        .card { background: #ffffff; padding: 24px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .btn-back { display: inline-block; padding: 8px 16px; background: #e2e8f0; color: #334155; text-decoration: none; border-radius: 6px; font-size: 14px; margin-bottom: 20px; }
+        .btn-back:hover { background: #cbd5e1; }
+    </style>
 </head>
-
 <body>
 
-<div class="app-layout">
-
-    {{-- SIDEBAR --}}
-    <aside class="sidebar">
-
-        <a href="{{ url('/organiser') }}" class="brand">
-            <span class="brand-icon">A</span>
-            <span>AEvent</span>
-        </a>
-
-        <p class="nav-label">WORKSPACE</p>
-
-        <nav class="navigation">
-
-            <a href="{{ url('/organiser') }}"
-               class="nav-link {{ request()->is('organiser') ? 'active' : '' }}">
-                <span class="nav-icon">
-                    <i class="fa-solid fa-chart-pie"></i>
-                </span>
-                Dashboard
-            </a>
-
-            <a href="{{ url('/organiser/manage-events') }}"
-               class="nav-link {{ request()->is('organiser/manage-events*') || request()->is('organiser/events*') ? 'active' : '' }}">
-                <span class="nav-icon">
-                    <i class="fa-regular fa-calendar-days"></i>
-                </span>
-                Manage Events
-            </a>
-
-            <a href="{{ url('/organiser/venues') }}"
-               class="nav-link {{ request()->is('organiser/venues*') ? 'active' : '' }}">
-                <span class="nav-icon">
-                    <i class="fa-solid fa-building"></i>
-                </span>
-                Venues
-            </a>
-
-            <a href="{{ url('/organiser/bookings') }}"
-               class="nav-link {{ request()->is('organiser/bookings*') ? 'active' : '' }}">
-                <span class="nav-icon">
-                    <i class="fa-solid fa-ticket"></i>
-                </span>
-                Event Bookings
-            </a>
-
-            <a href="{{ url('/organiser/profile') }}"
-               class="nav-link {{ request()->is('organiser/profile*') ? 'active' : '' }}">
-                <span class="nav-icon">
-                    <i class="fa-regular fa-user"></i>
-                </span>
-                My Profile
-            </a>
-
-        </nav>
-
-        <div class="sidebar-spacer"></div>
-
-        {{-- ORGANISER ACCOUNT --}}
-        <div class="sidebar-bottom">
-
-            <div class="admin-avatar">
-                {{ strtoupper(substr(auth()->user()->name ?? 'O', 0, 1)) }}
-            </div>
-
-            <div class="admin-info">
-                <strong>
-                    {{ auth()->user()->name ?? 'Organiser' }}
-                </strong>
-                <span>Event Organiser</span>
-            </div>
-
+    <!-- Header / Navbar Ringkas Organiser -->
+    <div class="organiser-navbar">
+        <div>
+            <strong>Organiser Portal</strong>
         </div>
-
-        {{-- LOGIN / LOGOUT --}}
-        @if(auth()->check() && Route::has('logout'))
-
-            <form action="{{ route('logout') }}"
-                  method="POST"
-                  class="sidebar-logout-form">
-
+        <div>
+            <a href="{{ route('organiser.dashboard') }}">Dashboard</a>
+            <form action="{{ route('logout') }}" method="POST" style="display: inline;">
                 @csrf
-
-                <button type="submit"
-                        class="sidebar-logout-button"
-                        onclick="return confirm('Are you sure you want to log out?')">
-
-                    <i class="fa-solid fa-right-from-bracket"></i>
-                    <span>Logout</span>
-
-                </button>
+                <button type="submit" style="background: none; border: none; color: #cbd5e1; cursor: pointer; margin-left: 20px; font-size: 14px;">Logout</button>
             </form>
+        </div>
+    </div>
 
-        @elseif(Route::has('login'))
-
-            <a href="{{ route('login') }}"
-               class="sidebar-logout-button">
-
-                <i class="fa-solid fa-right-to-bracket"></i>
-                <span>Login</span>
-
-            </a>
-
-        @endif
-
-    </aside>
-
-
-    {{-- MAIN CONTENT --}}
-    <main class="main-content">
-
-        {{-- TOPBAR --}}
-        <header class="topbar">
-
-            <div>
-                <p class="breadcrumb">
-                    Workspace / Organiser
-                </p>
-
-                <h1>
-                    @yield('breadcrumb', 'Dashboard')
-                </h1>
-            </div>
-
-            <div class="topbar-right">
-                <span class="status-dot"></span>
-                <span class="admin-label">Organiser</span>
-            </div>
-
-        </header>
-
-        {{-- PAGE CONTENT --}}
+    <!-- Kandungan Utama (Content akan masuk sini) -->
+    <div class="container">
         @yield('content')
-
-        {{-- FOOTER --}}
-        <footer class="page-footer">
-            <span>© {{ date('Y') }} AEvent. All rights reserved.</span>
-            <span>Organiser Workspace</span>
-        </footer>
-
-    </main>
-
-</div>
-
-@stack('scripts')
+    </div>
 
 </body>
 </html>
