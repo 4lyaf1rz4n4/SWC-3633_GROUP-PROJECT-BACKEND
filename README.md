@@ -1,4 +1,4 @@
-<<<<<<< HEAD
+
 # AEvent — Event Ticketing & Venue Booking System
 
 AEvent is a web-based Event Ticketing and Venue Booking System developed for the SWC3633/SWC4443 Web API Development course. The system provides separate workspaces for administrators, event organisers, and customers to manage events, venues, bookings, and user information.
