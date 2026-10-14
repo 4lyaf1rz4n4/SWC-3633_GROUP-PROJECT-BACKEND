@@ -46,7 +46,7 @@
 
     <!-- Booking Modal -->
     <div id="bookModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:1000;">
-        <div class="form-container" style="margin-top: 5rem; max-width: 500px;">
+        <div class="form-container" style="margin-top: 3rem; max-width: 550px;">
             <h3 id="modalVenueName" style="margin-bottom:1rem;"></h3>
             <p id="modalVenueInfo" style="color:#7f8c8d; margin-bottom:1rem;"></p>
 
@@ -58,9 +58,13 @@
                 <label>Expected Attendees</label>
                 <input type="number" id="bookingAttendees" min="1" placeholder="500" />
             </div>
+
+            <!-- Time Slot Selector -->
             <div class="form-group">
-                <label>Preferred Date</label>
-                <input type="date" id="bookingDate" />
+                <label>Select Time Slot *</label>
+                <div id="slotPickerContainer">
+                    <p style="color:#95a5a6; font-size:0.85rem;">Loading available slots...</p>
+                </div>
             </div>
 
             <div style="display:flex; gap:0.5rem; margin-top:1rem;">
@@ -143,16 +147,42 @@
             `;
         }
 
-        function openBookModal(v) {
+        async function openBookModal(v) {
             currentVenue = v;
             document.getElementById('modalVenueName').textContent = '🏛️ ' + v.venue_name;
             document.getElementById('modalVenueInfo').textContent =
                 `${v.address} • Capacity: ${v.capacity.toLocaleString()}`;
             document.getElementById('bookingEventName').value = '';
             document.getElementById('bookingAttendees').value = '';
-            document.getElementById('bookingDate').value = '';
             document.getElementById('bookingAlert').innerHTML = '';
             document.getElementById('bookModal').style.display = 'block';
+
+            // Load time slots
+            const slotContainer = document.getElementById('slotPickerContainer');
+            slotContainer.innerHTML = '<p style="color:#95a5a6; font-size:0.85rem;">Loading slots...</p>';
+
+            try {
+                const result = await apiCall(`/venues/${v.id}/schedules`);
+                const slots = (result.data || []).filter(s => s.status === 'available');
+
+                if (slots.length === 0) {
+                    slotContainer.innerHTML = '<p style="color:#e74c3c; font-size:0.85rem;">No available slots for this venue.</p>';
+                    return;
+                }
+
+                slotContainer.innerHTML = `
+                    <select id="slotSelect" style="width:100%; padding:0.6rem; border:1px solid #dce1e6; border-radius:6px; font-size:0.95rem;">
+                        <option value="">-- Choose a slot --</option>
+                        ${slots.map(s => {
+                            const date = new Date(s.schedule_date).toLocaleDateString('en-MY', { dateStyle: 'medium' });
+                            const time = `${s.start_time.slice(0,5)} – ${s.end_time.slice(0,5)}`;
+                            return `<option value="${s.id}">${date} | ${time}${s.notes ? ' | ' + s.notes : ''}</option>`;
+                        }).join('')}
+                    </select>
+                `;
+            } catch (err) {
+                slotContainer.innerHTML = `<p style="color:#e74c3c; font-size:0.85rem;">Failed to load slots: ${escapeHtml(err.message)}</p>`;
+            }
         }
 
         function closeModal() {
@@ -162,11 +192,18 @@
         function confirmVenueRequest() {
             const eventName = document.getElementById('bookingEventName').value.trim();
             const attendees = parseInt(document.getElementById('bookingAttendees').value);
-            const date = document.getElementById('bookingDate').value;
+            const slotSelect = document.getElementById('slotSelect');
+            const slotId = slotSelect ? slotSelect.value : '';
 
-            if (!eventName || !attendees || !date) {
+            if (!eventName || !attendees) {
                 document.getElementById('bookingAlert').innerHTML =
                     '<div class="alert alert-error">Please fill all fields</div>';
+                return;
+            }
+
+            if (!slotId) {
+                document.getElementById('bookingAlert').innerHTML =
+                    '<div class="alert alert-error">Please select a time slot</div>';
                 return;
             }
 
@@ -176,6 +213,8 @@
                 return;
             }
 
+            const slotText = slotSelect.options[slotSelect.selectedIndex].text;
+
             // Simulated request — in full system, this would POST to a /bookings endpoint
             document.getElementById('bookingAlert').innerHTML =
                 `<div class="alert alert-success">
@@ -183,7 +222,7 @@
                     <strong>${escapeHtml(currentVenue.venue_name)}</strong><br>
                     Event: ${escapeHtml(eventName)}<br>
                     Attendees: ${attendees.toLocaleString()}<br>
-                    Date: ${date}<br>
+                    Slot: ${escapeHtml(slotText)}<br>
                     <small>Reference: VN-${Date.now()}</small>
                 </div>`;
 

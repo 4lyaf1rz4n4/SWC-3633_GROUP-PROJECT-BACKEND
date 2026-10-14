@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin — Venue Management</title>
+    <title>Admin Dashboard</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -18,73 +18,126 @@
     <div class="container">
         <div id="alertBox"></div>
 
-        <!-- Create Venue Form -->
-        <div class="form-container" style="max-width: 700px; margin: 0 auto 2rem auto;">
-            <h2 style="margin-bottom:1rem;">➕ Add New Venue</h2>
+        <!-- Tabs -->
+        <div class="search-bar" style="padding: 0.5rem;">
+            <button class="btn" id="tab-venues" onclick="showTab('venues')">🏛️ Venues</button>
+            <button class="btn btn-secondary" id="tab-schedules" onclick="showTab('schedules')">📅 Schedules</button>
+        </div>
 
-            <form id="createVenueForm">
-                <input type="hidden" id="venueId" value="" />
-
-                <div class="form-group">
-                    <label>Venue Name *</label>
-                    <input type="text" id="venue_name" required placeholder="e.g., KLCC Hall A" />
-                </div>
-
-                <div class="form-group">
-                    <label>Address *</label>
-                    <textarea id="address" required placeholder="Full address"></textarea>
-                </div>
-
-                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1rem;">
+        <!-- Venues Tab -->
+        <div id="panel-venues">
+            <div class="form-container" style="max-width: 700px; margin: 0 auto 2rem auto;">
+                <h2 style="margin-bottom:1rem;">➕ Add New Venue</h2>
+                <form id="createVenueForm">
+                    <input type="hidden" id="venueId" value="" />
                     <div class="form-group">
-                        <label>Capacity *</label>
-                        <input type="number" id="capacity" min="1" required placeholder="500" />
+                        <label>Venue Name *</label>
+                        <input type="text" id="venue_name" required placeholder="e.g., KLCC Hall A" />
+                    </div>
+                    <div class="form-group">
+                        <label>Address *</label>
+                        <textarea id="address" required placeholder="Full address"></textarea>
+                    </div>
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1rem;">
+                        <div class="form-group">
+                            <label>Capacity *</label>
+                            <input type="number" id="capacity" min="1" required placeholder="500" />
+                        </div>
+                        <div class="form-group">
+                            <label>Status</label>
+                            <select id="status">
+                                <option value="available">Available</option>
+                                <option value="unavailable">Unavailable</option>
+                                <option value="maintenance">Maintenance</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="description" placeholder="Describe the venue..."></textarea>
+                    </div>
+                    <div style="display:flex; gap:0.75rem; margin-top:1rem;">
+                        <button type="submit" class="btn btn-success" id="submitVenueBtn">Create Venue</button>
+                        <button type="button" class="btn btn-secondary" onclick="resetVenueForm()">Reset</button>
+                    </div>
+                </form>
+            </div>
+
+            <h2 style="margin-bottom:1rem;">📋 Manage Venues</h2>
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Search venues..." />
+                <select id="statusFilter">
+                    <option value="">All Statuses</option>
+                    <option value="available">Available</option>
+                    <option value="unavailable">Unavailable</option>
+                    <option value="maintenance">Maintenance</option>
+                </select>
+                <select id="sortSelect">
+                    <option value="venue_name|asc">Name (A–Z)</option>
+                    <option value="capacity|desc">Capacity (large → small)</option>
+                </select>
+                <button class="btn" onclick="loadVenues()">Refresh</button>
+            </div>
+            <div id="venuesList">
+                <p class="loading">Loading venues...</p>
+            </div>
+        </div>
+
+        <!-- Schedules Tab -->
+        <div id="panel-schedules" style="display:none;">
+            <div class="form-container" style="max-width: 700px; margin: 0 auto 2rem auto;">
+                <h2 style="margin-bottom:1rem;">➕ Add New Schedule</h2>
+                <form id="createScheduleForm">
+                    <input type="hidden" id="scheduleId" value="" />
+                    <div class="form-group">
+                        <label>Venue *</label>
+                        <select id="scheduleVenue" required>
+                            <option value="">-- Select Venue --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Date *</label>
+                        <input type="date" id="schedule_date" required />
+                    </div>
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1rem;">
+                        <div class="form-group">
+                            <label>Start Time *</label>
+                            <input type="time" id="start_time" required />
+                        </div>
+                        <div class="form-group">
+                            <label>End Time *</label>
+                            <input type="time" id="end_time" required />
+                        </div>
                     </div>
                     <div class="form-group">
                         <label>Status</label>
-                        <select id="status">
+                        <select id="schedule_status">
                             <option value="available">Available</option>
-                            <option value="unavailable">Unavailable</option>
+                            <option value="booked">Booked</option>
                             <option value="maintenance">Maintenance</option>
                         </select>
                     </div>
-                </div>
+                    <div class="form-group">
+                        <label>Notes</label>
+                        <input type="text" id="schedule_notes" placeholder="Optional notes" />
+                    </div>
+                    <div style="display:flex; gap:0.75rem; margin-top:1rem;">
+                        <button type="submit" class="btn btn-success" id="submitScheduleBtn">Create Schedule</button>
+                        <button type="button" class="btn btn-secondary" onclick="resetScheduleForm()">Reset</button>
+                    </div>
+                </form>
+            </div>
 
-                <div class="form-group">
-                    <label>Description</label>
-                    <textarea id="description" placeholder="Describe the venue..."></textarea>
-                </div>
-
-                <div style="display:flex; gap:0.75rem; margin-top:1rem;">
-                    <button type="submit" class="btn btn-success" id="submitBtn">Create Venue</button>
-                    <button type="button" class="btn btn-secondary" onclick="resetForm()">Reset</button>
-                </div>
-            </form>
-        </div>
-
-        <!-- Venue List -->
-        <h2 style="margin-bottom:1rem;">📋 Manage Venues</h2>
-
-        <div class="search-bar">
-            <input type="text" id="searchInput" placeholder="Search venues..." />
-            <select id="statusFilter">
-                <option value="">All Statuses</option>
-                <option value="available">Available</option>
-                <option value="unavailable">Unavailable</option>
-                <option value="maintenance">Maintenance</option>
-            </select>
-            <input type="number" id="minCapacity" placeholder="Min capacity" min="0" />
-            <select id="sortSelect">
-                <option value="venue_name|asc">Name (A–Z)</option>
-                <option value="venue_name|desc">Name (Z–A)</option>
-                <option value="capacity|asc">Capacity (small → large)</option>
-                <option value="capacity|desc">Capacity (large → small)</option>
-            </select>
-            <button class="btn" onclick="loadVenues()">Refresh</button>
-        </div>
-
-        <div id="venuesList">
-            <p class="loading">Loading venues...</p>
+            <h2 style="margin-bottom:1rem;">📅 Manage Schedules</h2>
+            <div class="search-bar">
+                <select id="scheduleVenueFilter">
+                    <option value="">All Venues</option>
+                </select>
+                <button class="btn" onclick="loadSchedules()">Refresh</button>
+            </div>
+            <div id="schedulesList">
+                <p class="loading">Loading schedules...</p>
+            </div>
         </div>
     </div>
 
@@ -95,11 +148,24 @@
         document.getElementById('userName').textContent = getUserName();
 
         let editingVenueId = null;
+        let editingScheduleId = null;
 
-        // Handle create/update
+        // ===== TAB SWITCHING =====
+        function showTab(name) {
+            document.getElementById('panel-venues').style.display = (name === 'venues') ? 'block' : 'none';
+            document.getElementById('panel-schedules').style.display = (name === 'schedules') ? 'block' : 'none';
+            document.getElementById('tab-venues').className = 'btn' + (name === 'venues' ? '' : ' btn-secondary');
+            document.getElementById('tab-schedules').className = 'btn' + (name === 'schedules' ? '' : ' btn-secondary');
+
+            if (name === 'schedules') {
+                loadVenueDropdowns();
+                loadSchedules();
+            }
+        }
+
+        // ===== VENUES =====
         async function submitVenue(e) {
             e.preventDefault();
-
             const body = {
                 venue_name: document.getElementById('venue_name').value.trim(),
                 address: document.getElementById('address').value.trim(),
@@ -107,68 +173,53 @@
                 status: document.getElementById('status').value,
                 description: document.getElementById('description').value.trim(),
             };
-
             try {
                 if (editingVenueId) {
                     await apiCall(`/venues/${editingVenueId}`, 'PUT', body);
                     showAlert('alertBox', `✅ Venue #${editingVenueId} updated`, 'success');
-                    cancelEdit();
+                    resetVenueForm();
                 } else {
                     const result = await apiCall('/venues', 'POST', body);
                     showAlert('alertBox', `✅ Venue created! (ID: ${result.data.id})`, 'success');
-                    resetForm();
+                    resetVenueForm();
                 }
                 loadVenues();
             } catch (err) {
                 let msg = err.message;
-                if (err.errors) {
-                    msg = Object.values(err.errors).flat().join(' • ');
-                }
+                if (err.errors) msg = Object.values(err.errors).flat().join(' • ');
                 showAlert('alertBox', 'Failed: ' + msg, 'error');
             }
         }
 
-        function resetForm() {
+        function resetVenueForm() {
             document.getElementById('createVenueForm').reset();
             document.getElementById('venueId').value = '';
             editingVenueId = null;
-            document.getElementById('submitBtn').textContent = 'Create Venue';
-            document.querySelector('.form-container h2').textContent = '➕ Add New Venue';
+            document.getElementById('submitVenueBtn').textContent = 'Create Venue';
         }
 
-        function cancelEdit() {
-            resetForm();
-        }
-
-        function startEdit(v) {
-            document.getElementById('venueId').value = v.id;
+        function startEditVenue(v) {
             document.getElementById('venue_name').value = v.venue_name;
             document.getElementById('address').value = v.address;
             document.getElementById('capacity').value = v.capacity;
             document.getElementById('status').value = v.status;
             document.getElementById('description').value = v.description || '';
             editingVenueId = v.id;
-            document.getElementById('submitBtn').textContent = 'Update Venue';
-            document.querySelector('.form-container h2').textContent = `✏️ Edit Venue #${v.id}`;
+            document.getElementById('submitVenueBtn').textContent = 'Update Venue';
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         async function loadVenues() {
             const list = document.getElementById('venuesList');
             list.innerHTML = '<p class="loading">Loading...</p>';
-
             const search = document.getElementById('searchInput').value.trim();
             const status = document.getElementById('statusFilter').value;
-            const minCap = document.getElementById('minCapacity').value.trim();
             const [sort, order] = document.getElementById('sortSelect').value.split('|');
-
             const params = new URLSearchParams();
             if (search) params.append('search', search);
             if (status) params.append('status', status);
-            if (minCap) params.append('min_capacity', minCap);
             params.append('sort', sort);
             params.append('order', order);
-
             try {
                 const result = await apiCall(`/venues?${params.toString()}`);
                 renderVenues(result.data);
@@ -180,22 +231,13 @@
         function renderVenues(venues) {
             const list = document.getElementById('venuesList');
             if (!venues || venues.length === 0) {
-                list.innerHTML = '<div class="empty">No venues found.</div>';
+                list.innerHTML = '<div class="empty">No venues yet.</div>';
                 return;
             }
-
             list.innerHTML = `
                 <table>
                     <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Name</th>
-                            <th>Address</th>
-                            <th>Capacity</th>
-                            <th>Status</th>
-                            <th>Creator</th>
-                            <th>Actions</th>
-                        </tr>
+                        <tr><th>ID</th><th>Name</th><th>Address</th><th>Capacity</th><th>Status</th><th>Actions</th></tr>
                     </thead>
                     <tbody>
                         ${venues.map(v => `
@@ -205,9 +247,8 @@
                                 <td>${escapeHtml(v.address)}</td>
                                 <td>${v.capacity.toLocaleString()}</td>
                                 <td><span class="badge badge-${v.status === 'available' ? 'published' : 'draft'}">${v.status}</span></td>
-                                <td>${escapeHtml(v.creator?.name || '—')}</td>
                                 <td>
-                                    <button class="btn btn-small" onclick='startEdit(${JSON.stringify(v).replace(/'/g, "&#39;")})'>Edit</button>
+                                    <button class="btn btn-small" onclick='startEditVenue(${JSON.stringify(v).replace(/'/g, "&#39;")})'>Edit</button>
                                     <button class="btn btn-small btn-danger" onclick="deleteVenue(${v.id})">Delete</button>
                                 </td>
                             </tr>
@@ -218,7 +259,7 @@
         }
 
         async function deleteVenue(id) {
-            if (!confirm(`Delete venue #${id}? This cannot be undone.`)) return;
+            if (!confirm(`Delete venue #${id}?`)) return;
             try {
                 await apiCall(`/venues/${id}`, 'DELETE');
                 showAlert('alertBox', `Venue #${id} deleted`, 'success');
@@ -228,8 +269,142 @@
             }
         }
 
-        // Attach submit handler
+        // ===== SCHEDULES =====
+        async function loadVenueDropdowns() {
+            try {
+                const result = await apiCall('/venues?limit=100');
+                const venues = result.data;
+                const select1 = document.getElementById('scheduleVenue');
+                const select2 = document.getElementById('scheduleVenueFilter');
+
+                select1.innerHTML = '<option value="">-- Select Venue --</option>' +
+                    venues.map(v => `<option value="${v.id}">${escapeHtml(v.venue_name)}</option>`).join('');
+                select2.innerHTML = '<option value="">All Venues</option>' +
+                    venues.map(v => `<option value="${v.id}">${escapeHtml(v.venue_name)}</option>`).join('');
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function submitSchedule(e) {
+            e.preventDefault();
+            const venueId = document.getElementById('scheduleVenue').value;
+            const body = {
+                schedule_date: document.getElementById('schedule_date').value,
+                start_time: document.getElementById('start_time').value,
+                end_time: document.getElementById('end_time').value,
+                status: document.getElementById('schedule_status').value,
+                notes: document.getElementById('schedule_notes').value.trim(),
+            };
+            try {
+                if (editingScheduleId) {
+                    await apiCall(`/schedules/${editingScheduleId}`, 'PUT', body);
+                    showAlert('alertBox', `✅ Schedule #${editingScheduleId} updated`, 'success');
+                    resetScheduleForm();
+                } else {
+                    const result = await apiCall(`/venues/${venueId}/schedules`, 'POST', body);
+                    showAlert('alertBox', `✅ Schedule created! (ID: ${result.data.id})`, 'success');
+                    resetScheduleForm();
+                }
+                loadSchedules();
+            } catch (err) {
+                let msg = err.message;
+                if (err.errors) msg = Object.values(err.errors).flat().join(' • ');
+                showAlert('alertBox', 'Failed: ' + msg, 'error');
+            }
+        }
+
+        function resetScheduleForm() {
+            document.getElementById('createScheduleForm').reset();
+            document.getElementById('scheduleId').value = '';
+            editingScheduleId = null;
+            document.getElementById('submitScheduleBtn').textContent = 'Create Schedule';
+        }
+
+        function startEditSchedule(s) {
+            document.getElementById('scheduleId').value = s.id;
+            document.getElementById('schedule_date').value = s.schedule_date.split('T')[0];
+            document.getElementById('start_time').value = s.start_time.slice(0,5);
+            document.getElementById('end_time').value = s.end_time.slice(0,5);
+            document.getElementById('schedule_status').value = s.status;
+            document.getElementById('schedule_notes').value = s.notes || '';
+            editingScheduleId = s.id;
+            document.getElementById('submitScheduleBtn').textContent = 'Update Schedule';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function loadSchedules() {
+            const list = document.getElementById('schedulesList');
+            list.innerHTML = '<p class="loading">Loading...</p>';
+            const venueFilter = document.getElementById('scheduleVenueFilter').value;
+
+            try {
+                let allSchedules = [];
+                if (venueFilter) {
+                    const result = await apiCall(`/venues/${venueFilter}/schedules`);
+                    allSchedules = result.data.map(s => ({ ...s, venue_id: venueFilter }));
+                } else {
+                    // Fetch schedules for all venues
+                    const venuesResult = await apiCall('/venues?limit=100');
+                    for (const v of venuesResult.data) {
+                        try {
+                            const res = await apiCall(`/venues/${v.id}/schedules`);
+                            allSchedules.push(...res.data.map(s => ({ ...s, venue_name: v.venue_name })));
+                        } catch (e) { /* skip venues with no schedules */ }
+                    }
+                }
+                renderSchedules(allSchedules);
+            } catch (err) {
+                list.innerHTML = `<div class="alert alert-error">Error: ${escapeHtml(err.message)}</div>`;
+            }
+        }
+
+        function renderSchedules(schedules) {
+            const list = document.getElementById('schedulesList');
+            if (!schedules || schedules.length === 0) {
+                list.innerHTML = '<div class="empty">No schedules yet. Add one above.</div>';
+                return;
+            }
+            list.innerHTML = `
+                <table>
+                    <thead>
+                        <tr><th>ID</th><th>Venue</th><th>Date</th><th>Time</th><th>Status</th><th>Notes</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody>
+                        ${schedules.map(s => `
+                            <tr>
+                                <td>${s.id}</td>
+                                <td>${escapeHtml(s.venue_name || 'Venue #' + s.venue_id)}</td>
+                                <td>${new Date(s.schedule_date).toLocaleDateString('en-MY')}</td>
+                                <td>${s.start_time.slice(0,5)} – ${s.end_time.slice(0,5)}</td>
+                                <td><span class="badge badge-${s.status === 'available' ? 'published' : s.status === 'booked' ? 'cancelled' : 'draft'}">${s.status}</span></td>
+                                <td>${escapeHtml(s.notes || '—')}</td>
+                                <td>
+                                    <button class="btn btn-small" onclick='startEditSchedule(${JSON.stringify(s).replace(/'/g, "&#39;")})'>Edit</button>
+                                    <button class="btn btn-small btn-danger" onclick="deleteSchedule(${s.id})">Delete</button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        async function deleteSchedule(id) {
+            if (!confirm(`Delete schedule #${id}?`)) return;
+            try {
+                await apiCall(`/schedules/${id}`, 'DELETE');
+                showAlert('alertBox', `Schedule #${id} deleted`, 'success');
+                loadSchedules();
+            } catch (err) {
+                showAlert('alertBox', 'Delete failed: ' + err.message, 'error');
+            }
+        }
+
+        // ===== INIT =====
         document.getElementById('createVenueForm').addEventListener('submit', submitVenue);
+        document.getElementById('createScheduleForm').addEventListener('submit', submitSchedule);
+        showTab('venues');
         loadVenues();
     </script>
 </body>
