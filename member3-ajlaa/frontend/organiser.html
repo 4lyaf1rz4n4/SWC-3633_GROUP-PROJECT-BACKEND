@@ -42,6 +42,12 @@
         <div id="venuesList">
             <p class="loading">Loading venues...</p>
         </div>
+
+        <!-- My Requests Section -->
+        <h2 style="margin-top: 2rem; margin-bottom: 1rem;">📝 My Requests</h2>
+        <div id="myRequestsList">
+            <p class="loading">No requests yet. Click "Request" on a venue above.</p>
+        </div>
     </div>
 
     <!-- Booking Modal -->
@@ -215,7 +221,23 @@
 
             const slotText = slotSelect.options[slotSelect.selectedIndex].text;
 
-            // Simulated request — in full system, this would POST to a /bookings endpoint
+            // Save request to localStorage
+            const request = {
+                id: 'REQ-' + Date.now(),
+                venue_id: currentVenue.id,
+                venue_name: currentVenue.venue_name,
+                event_name: eventName,
+                attendees: attendees,
+                slot_id: slotId,
+                slot_text: slotText,
+                requested_at: new Date().toISOString(),
+                status: 'Pending'
+            };
+
+            const requests = JSON.parse(localStorage.getItem('venue_requests') || '[]');
+            requests.unshift(request);
+            localStorage.setItem('venue_requests', JSON.stringify(requests));
+
             document.getElementById('bookingAlert').innerHTML =
                 `<div class="alert alert-success">
                     ✅ Venue request submitted!<br>
@@ -223,16 +245,66 @@
                     Event: ${escapeHtml(eventName)}<br>
                     Attendees: ${attendees.toLocaleString()}<br>
                     Slot: ${escapeHtml(slotText)}<br>
-                    <small>Reference: VN-${Date.now()}</small>
+                    <small>Reference: ${request.id}</small>
                 </div>`;
 
             setTimeout(() => {
                 closeModal();
                 showAlert('alertBox', `Venue request for "${eventName}" submitted`, 'success');
+                loadMyRequests();
             }, 2500);
+        }
+                function loadMyRequests() {
+            const list = document.getElementById('myRequestsList');
+            const requests = JSON.parse(localStorage.getItem('venue_requests') || '[]');
+
+            if (requests.length === 0) {
+                list.innerHTML = '<p class="loading">No requests yet. Click "Request" on a venue above.</p>';
+                return;
+            }
+
+            list.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Reference</th>
+                            <th>Venue</th>
+                            <th>Event</th>
+                            <th>Slot</th>
+                            <th>Attendees</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${requests.map(r => `
+                            <tr>
+                                <td>${escapeHtml(r.id)}</td>
+                                <td>${escapeHtml(r.venue_name)}</td>
+                                <td>${escapeHtml(r.event_name)}</td>
+                                <td>${escapeHtml(r.slot_text)}</td>
+                                <td>${r.attendees.toLocaleString()}</td>
+                                <td><span class="badge badge-draft">${escapeHtml(r.status)}</span></td>
+                                <td>
+                                    <button class="btn btn-small btn-danger" onclick="cancelRequest('${r.id}')">Cancel</button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function cancelRequest(id) {
+            if (!confirm('Cancel this request?')) return;
+            let requests = JSON.parse(localStorage.getItem('venue_requests') || '[]');
+            requests = requests.filter(r => r.id !== id);
+            localStorage.setItem('venue_requests', JSON.stringify(requests));
+            loadMyRequests();
         }
 
         loadVenues();
+        loadMyRequests();
     </script>
 </body>
 </html>

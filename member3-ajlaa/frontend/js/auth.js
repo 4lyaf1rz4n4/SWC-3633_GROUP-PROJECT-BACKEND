@@ -39,5 +39,6 @@ function logout() {
     localStorage.removeItem('user_name');
     localStorage.removeItem('user_role');
     localStorage.removeItem('user_id');
+    localStorage.removeItem('token');
     window.location.href = 'index.html';
 }

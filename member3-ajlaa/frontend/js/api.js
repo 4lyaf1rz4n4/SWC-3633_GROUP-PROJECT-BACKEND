@@ -1,5 +1,4 @@
-// API base URL — since Laravel serves both frontend and API,
-// we use a relative path. No need for http://127.0.0.1:8000.
+// API base URL
 const API_BASE = '/api';
 
 async function apiCall(endpoint, method = 'GET', body = null) {
@@ -7,6 +6,12 @@ async function apiCall(endpoint, method = 'GET', body = null) {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
     };
+
+    // Attach token (Sanctum / JWT) if available
+    const token = localStorage.getItem('token');
+    if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+    }
 
     const options = { method, headers };
     if (body) options.body = JSON.stringify(body);

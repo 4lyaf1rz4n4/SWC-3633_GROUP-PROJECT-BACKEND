@@ -46,6 +46,7 @@
     </div>
 
     <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
     <script>
         async function handleLogin(e) {
             e.preventDefault();
@@ -56,19 +57,24 @@
             showAlert('alertBox', 'Logging in...', 'info');
 
             try {
-                const result = await apiCall('/auth/login', 'POST', { email, password });
+                const result = await apiCall('/login', 'POST', { email, password });
 
-                // Store user info in localStorage
-                localStorage.setItem('user_email', result.data.email);
-                localStorage.setItem('user_name', result.data.name);
-                localStorage.setItem('user_role', result.data.role);
-                localStorage.setItem('user_id', result.data.id);
+                // /api/login returns user in 'user' and token at top level
+                localStorage.setItem('user_email', result.user.email);
+                localStorage.setItem('user_name', result.user.name);
+                localStorage.setItem('user_role', result.user.role);
+                localStorage.setItem('user_id', result.user.id);
 
-                showAlert('alertBox', `✅ Welcome back, ${result.data.name}!`, 'success');
+                // Save token for authenticated requests
+                if (result.token) {
+                    localStorage.setItem('token', result.token);
+                }
+
+                showAlert('alertBox', `✅ Welcome back, ${result.user.name}!`, 'success');
 
                 // Redirect by role
                 setTimeout(() => {
-                    const role = result.data.role;
+                    const role = result.user.role;
                     if (role === 'customer') window.location.href = 'customer.html';
                     else if (role === 'organiser') window.location.href = 'organiser.html';
                     else if (role === 'administrator') window.location.href = 'admin.html';
